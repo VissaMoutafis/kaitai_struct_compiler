@@ -8,6 +8,7 @@ import io.kaitai.struct.problems.CompilationProblem
 
 import scala.concurrent.Future
 import scala.concurrent.ExecutionContext.Implicits.global
+import io.kaitai.struct.languages.GoOracleCompiler
 
 object Main {
   /**
@@ -80,6 +81,8 @@ object Main {
         new GraphvizClassCompiler(specs, spec)
       case GoCompiler =>
         new GoClassCompiler(specs, spec, config)
+      case GoOracleCompiler =>
+        new GoOracleClassCompiler(specs, spec, config)
       case RustCompiler =>
         new RustClassCompiler(specs, spec, config)
       case ConstructClassCompiler =>

@@ -44,6 +44,7 @@ class GoClassCompiler(
     compileInstances(curClass)
 
     compileAttrReaders(curClass.seq ++ extraAttrs)
+    
 
     // Recursive types
     compileSubclasses(curClass)
@@ -58,6 +59,9 @@ class GoClassCompiler(
       curClass.params
     )
     compileEagerRead(curClass.seq, curClass.meta.endian)
+    if (config.oracleHooks) {
+      lang.compileExtraPass(curClass.seq)
+    }
     lang.classConstructorFooter
   }
 

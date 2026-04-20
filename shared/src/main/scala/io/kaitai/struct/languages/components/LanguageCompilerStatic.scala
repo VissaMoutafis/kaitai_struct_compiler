@@ -14,6 +14,7 @@ object LanguageCompilerStatic {
     "csharp" -> CSharpCompiler,
     "graphviz" -> GraphvizClassCompiler,
     "go" -> GoCompiler,
+    "go-oracle" -> GoOracleCompiler,
     "html" -> HtmlClassCompiler,
     "java" -> JavaCompiler,
     "javascript" -> JavaScriptCompiler,

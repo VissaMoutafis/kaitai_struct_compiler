@@ -239,4 +239,6 @@ abstract class LanguageCompiler(
 
   def blockScopeHeader: Unit = {}
   def blockScopeFooter: Unit = {}
+
+  def compileExtraPass(seq: List[AttrSpec]): Unit = {}
 }

@@ -99,6 +99,7 @@ case class RuntimeConfig(
   opaqueTypes: Boolean = false,
   zeroCopySubstream: Boolean = true,
   readWrite: Boolean = false,
+  oracleHooks: Boolean = false,
   cppConfig: CppRuntimeConfig = CppRuntimeConfig(),
   goPackage: String = "",
   java: JavaRuntimeConfig = JavaRuntimeConfig(),

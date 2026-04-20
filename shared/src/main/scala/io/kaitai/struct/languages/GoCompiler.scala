@@ -7,6 +7,7 @@ import io.kaitai.struct.format._
 import io.kaitai.struct.languages.components._
 import io.kaitai.struct.translators.{GoTranslator, ResultString, TranslatorResult}
 import io.kaitai.struct.{ClassTypeProvider, RuntimeConfig, Utils}
+import io.kaitai.struct.exprlang.Expressions.attr
 
 class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   extends LanguageCompiler(typeProvider, config)
@@ -678,6 +679,131 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     out.puts(s"return this._io")
     out.dec
     out.puts("}")
+  }
+
+
+  // Additions for creating oracle hooks
+  
+  override def compileExtraPass(seq: List[AttrSpec]): Unit = {
+    fromArgsHeader()
+    seq.foreach {
+      case a: AttrSpec => attrFromArgs(a.id, a.dataType, a.cond.repeat)
+      case _           =>
+    }
+    fromArgsFooter()
+  }
+  
+  def fromArgsHeader(): Unit = {
+    out.puts
+    out.puts(s"func (this *${types2class(typeProvider.nowClass.name)}) FromArgs(args map[string]interface{}) error {")
+    out.inc
+  }
+
+  def fromArgsFooter(): Unit = {
+    out.puts("return nil")
+    universalFooter
+  }
+
+  def attrFromRepeatArgs(id: Identifier, dataType: DataType, rep: RepeatSpec): Unit = {
+    rep match {
+      case RepeatExpr(_) | RepeatEos =>
+        out.puts(s"""if vs, ok := args["${id.humanReadable}"].([]interface{}); ok {""")
+        out.inc
+        out.puts(s"for _, item := range vs {")
+        out.inc
+        attrFromArgs(id, dataType, NoRepeat)
+        out.dec
+        out.puts("}")
+        out.dec
+        out.puts("}")
+      case _ =>
+        attrFromArgs(id, dataType, rep)
+    }
+  }
+
+  def attrFromArgs(id: Identifier, dataType: DataType, rep: RepeatSpec): Unit = {
+    val fieldName  = idToStr(id)                         // Go field name e.g. "Pdu"
+    val keyName    = id.humanReadable                    // map key e.g. "pdu"
+
+    rep match {
+      case NoRepeat =>
+        dataType match {
+          case _: UserTypeFromBytes | _: UserTypeInstream =>
+            // nested struct — recurse
+            out.puts(s"""if v, ok := args["$keyName"].(map[string]interface{}); ok {""")
+            out.inc
+            out.puts(s"if err := this.$fieldName.FromArgs(v); err != nil { return err }")
+            out.dec
+            out.puts("}")
+
+          case _: BytesType =>
+            out.puts(s"""if v, ok := args["$keyName"]; ok {""")
+            out.inc
+            out.puts(s"this.$fieldName = parseHexBytes(v)")
+            out.dec
+            out.puts("}")
+
+          case _: BooleanType | _: BitsType1 =>
+            out.puts(s"""if v, ok := args["$keyName"]; ok {""")
+            out.inc
+            out.puts(s"this.$fieldName = parseUint64(v) != 0")
+            out.dec
+            out.puts("}")
+
+          case _: IntType =>
+            // determine cast type from kaitaiType2NativeType
+            val goType = kaitaiType2NativeType(dataType)
+            out.puts(s"""if v, ok := args["$keyName"]; ok {""")
+            out.inc
+            out.puts(s"this.$fieldName = $goType(parseUint64(v))")
+            out.dec
+            out.puts("}")
+
+          case _: StrType =>
+            out.puts(s"""if v, ok := args["$keyName"].(string); ok {""")
+            out.inc
+            out.puts(s"this.$fieldName = v")
+            out.dec
+            out.puts("}")
+
+          case _ => throw new IllegalArgumentException(s"Unsupported data type: $dataType")
+        }
+
+      case RepeatExpr(_) | RepeatEos => 
+        attrFromRepeatArgs(id, dataType, rep)
+        // // repeated field — iterate slice
+        // val elemType = dataType match {
+        //   case at: ArrayTypeInStream => at.elType
+        //   case other => other
+        // }
+        // out.puts(s"""if vs, ok := args["$keyName"].([]interface{}); ok {""")
+        // out.inc
+        // out.puts(s"for _, item := range vs {")
+        // out.inc
+        // elemType match {
+        //   case _: UserType =>
+        //     val typeName = kaitaiType2NativeType(elemType).stripPrefix("*")
+        //     out.puts(s"if m, ok := item.(map[string]interface{}); ok {")
+        //     out.inc
+        //     out.puts(s"elem := New$typeName()")
+        //     out.puts(s"if err := elem.FromArgs(m); err != nil { return err }")
+        //     out.puts(s"this.$fieldName = append(this.$fieldName, elem)")
+        //     out.dec
+        //     out.puts("}")
+        //   case _: IntType =>
+        //     val goType = kaitaiType2NativeType(elemType)
+        //     out.puts(s"this.$fieldName = append(this.$fieldName, $goType(parseUint64(item)))")
+        //   case _: BytesType =>
+        //     out.puts(s"this.$fieldName = append(this.$fieldName, parseHexBytes(item))")
+        //   case _ =>
+        // }
+        // out.dec
+        // out.puts("}")
+        // out.dec
+        // out.puts("}")
+
+      case _ =>
+    }
   }
 
   // ─────────────────────────────────────────────────────────────

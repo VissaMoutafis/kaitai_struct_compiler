@@ -61,6 +61,11 @@ object JavaMain {
         c.copy(runtime = c.runtime.copy(readWrite = true, autoRead = false))
       } text("generate read-write support in classes (implies `--no-auto-read --zero-copy-substream false`, Java and Python only, default: read-only)")
 
+      // for the oracle hooks
+      opt[Unit]("oracle-hooks") action { (x, c) =>
+        c.copy(runtime = c.runtime.copy(oracleHooks = true))
+      } text("generate oracle hooks in classes (Go only, default: false)")
+
       opt[File]('d', "outdir") valueName("<directory>") action { (x, c) =>
         c.copy(outDir = x)
       } text("output directory (filenames will be auto-generated); on Unix-like shells, the short form `-d` requires arguments to be preceded by `--`")
