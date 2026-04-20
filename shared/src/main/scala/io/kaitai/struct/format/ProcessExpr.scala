@@ -14,7 +14,8 @@ object ProcessExpr {
   private val ReXor = "^xor\\(\\s*(.*?)\\s*\\)$".r
   private val ReRotate = "^ro(l|r)\\(\\s*(.*?)\\s*\\)$".r
   private val ReCustom = "^([a-z][a-z0-9_.]*)\\(\\s*(.*?)\\s*\\)$".r
-  private val ReCustomNoArg = "^([a-z][a-z0-9_.]*)$".r
+  private val ReCustomName  = "^([a-z][a-z0-9_.]*)$".r          // ADD: plain name, no parens
+  private val ReCustomNoArg = "^([a-z][a-z0-9_.]*)\\(\\)$".r
 
   def fromStr(s: Option[String], path: List[String]): Option[ProcessExpr] = {
     s match {
@@ -29,10 +30,12 @@ object ProcessExpr {
               ProcessXor(Expressions.parse(arg))
             case ReRotate(dir, arg) =>
               ProcessRotate(dir == "l", Expressions.parse(arg))
-            case ReCustom(name, args) =>
-              ProcessCustom(name.split('.').toList, Expressions.parseList(args))
             case ReCustomNoArg(name) =>
               ProcessCustom(name.split('.').toList, Seq())
+            case ReCustomName(name) =>
+              ProcessCustom(name.split('.').toList, Seq())
+            case ReCustom(name, args) =>
+              ProcessCustom(name.split('.').toList, Expressions.parseList(args))
             case _ =>
               throw KSYParseError.badProcess(op, path)
           })

@@ -290,7 +290,8 @@ class GoTranslator(out: StringLanguageOutputWriter, provider: TypeProvider, impo
         s"(${GoCompiler.kstreamName}.byteArrayCompare(${translate(left)}, ${translate(right)}) ${cmpOp(op)} 0)"
     }
   }
-
+  def doName(s: String): String = s
+  
   override def doCast(value: Ast.expr, typeName: DataType): TranslatorResult = {
     val valueType = detectType(value)
     valueType match {

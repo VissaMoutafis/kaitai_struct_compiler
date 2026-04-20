@@ -16,18 +16,19 @@ trait GoReads extends CommonReads with ObjectOrientedLanguage with GoSwitchOps {
     rep: RepeatSpec,
     isRaw: Boolean
   ): Unit = {
-    val rawId = dataType.process match {
-      case None => id
-      case Some(_) => RawIdentifier(id)
+    // Only create a RawIdentifier wrapper if we're not already in raw mode
+    val rawId = (isRaw, dataType.process) match {
+      case (true, _)       => id          // already raw — don't double-wrap
+      case (false, None)   => id          // no process — no wrapping needed
+      case (false, Some(_)) => RawIdentifier(id)  // need raw wrapper
     }
 
     val expr = parseExprBytes(translator.outVarCheckRes(parseExpr(dataType, io, None)), dataType)
     handleAssignment(rawId, expr, rep, isRaw)
 
-    // apply post-processing
-    dataType.process.foreach { (proc) =>
-      val expr = attrProcess(proc, rawId, rep)
-      handleAssignment(id, ResultString(expr), rep, false)
+    dataType.process.foreach { proc =>
+      val e = attrProcess(proc, rawId, rep)
+      handleAssignment(id, ResultString(e), rep, false)
     }
   }
 

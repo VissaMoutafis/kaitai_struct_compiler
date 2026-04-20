@@ -124,7 +124,9 @@ object AttrSpec {
     "include",
     "eos-error",
     "valid",
-    "repeat"
+    "repeat",
+    "fuzz",
+    "process",
   )
 
   val LEGAL_KEYS_BYTES = Set(

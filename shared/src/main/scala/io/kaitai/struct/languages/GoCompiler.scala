@@ -71,6 +71,27 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         out.puts(s"${idToStr(EndianIdentifier)} int")
       case _ =>
     }
+    // Emit hook function fields for any seq attr using a custom process.
+    // Read hook: _read_<hookName>_<fieldId>
+    // Write hook (readWrite only): _write_<hookName>_<fieldId>
+    typeProvider.nowClass.seq.foreach {
+      case a: AttrSpec =>
+        val proc = a.dataType match {
+          case bt: BytesType         => bt.process
+          case ut: UserTypeFromBytes => ut.process
+          case _                     => None
+        }
+        proc.foreach {
+          case ProcessCustom(hookName, _) =>
+            val hook    = hookName.mkString("_")
+            val fieldId = idToStr(a.id)
+            out.puts(s"_read_${hook}_${fieldId} func([]byte) ([]byte, error)")
+            if (config.readWrite)
+              out.puts(s"_write_${hook}_${fieldId} func([]byte) ([]byte, error)")
+          case _ =>
+        }
+      case _ =>
+    }
     universalFooter
   }
 
@@ -88,6 +109,42 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     universalFooter
 
     ioAccessor()
+    emitProcessHookSetters(name)  // ADD
+  }
+
+  def emitProcessHookSetters(name: List[String]): Unit = {
+    val typeName = types2class(name)
+    typeProvider.nowClass.seq.foreach {
+      case a: AttrSpec =>
+        val proc = a.dataType match {
+          case bt: BytesType         => bt.process
+          case ut: UserTypeFromBytes => ut.process
+          case _                     => None
+        }
+        proc.foreach {
+          case ProcessCustom(hookName, _) =>
+            val hook    = hookName.mkString("_")
+            val fieldId = idToStr(a.id)
+            // Read hook setter — matches _read_<hook>_<fieldId> struct field
+            out.puts
+            out.puts(s"func (this *$typeName) SetProcess_${hook}_${fieldId}(fn func([]byte) ([]byte, error)) {")
+            out.inc
+            out.puts(s"this._read_${hook}_$fieldId = fn")
+            out.dec
+            out.puts("}")
+            // Write (unprocess) hook setter — only emitted in --read-write mode
+            if (config.readWrite) {
+              out.puts
+              out.puts(s"func (this *$typeName) SetUnprocess_${hook}_${fieldId}(fn func([]byte) ([]byte, error)) {")
+              out.inc
+              out.puts(s"this._write_${hook}_$fieldId = fn")
+              out.dec
+              out.puts("}")
+            }
+          case _ =>
+        }
+      case _ =>
+    }
   }
 
   override def classConstructorFooter: Unit = {}
@@ -212,9 +269,32 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
           s"8 - (${expression(rotValue)})"
         }
         s"kaitai.ProcessRotateLeft($srcExpr, int($expr))"
+      // case ProcessCustom(name, args) =>
+      //   // TODO(jchw): This hack is necessary because Go tests fail catastrophically otherwise...
+      //   s"$srcExpr"
+
       case ProcessCustom(name, args) =>
-        // TODO(jchw): This hack is necessary because Go tests fail catastrophically otherwise...
-        s"$srcExpr"
+        val baseId    = varSrc match {
+          case RawIdentifier(inner) => inner
+          case other                => other
+        }
+        val hookField = s"_read_${name.mkString("_")}_${idToStr(baseId)}"
+        val argStr    = args.map(expression).mkString(", ")
+        val allArgs   = if (argStr.isEmpty) srcExpr else s"$srcExpr, $argStr"
+        val tmpVar    = s"_proc_${idToStr(baseId)}"
+
+        out.puts(s"var $tmpVar []byte")
+        out.puts(s"if this.$hookField != nil {")
+        out.inc
+        out.puts(s"$tmpVar, err = this.$hookField($allArgs)")
+        out.puts(s"if err != nil { return err }")
+        out.dec
+        out.puts("} else {")
+        out.inc
+        out.puts(s"$tmpVar = $srcExpr")
+        out.dec
+        out.puts("}")
+        tmpVar   // return the tmp var name so the caller can assign it
     }
   }
 
@@ -599,6 +679,399 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     out.dec
     out.puts("}")
   }
+
+  // ─────────────────────────────────────────────────────────────
+  // Write pass
+  // ─────────────────────────────────────────────────────────────
+
+  // normalIO returns the stream name appropriate to the current pass.
+  // During write / instance-write method bodies inWritePass is true so we
+  // return the "w *kaitai.Writer" parameter; otherwise we return _io.
+  // private var inWritePass = false
+  // override def normalIO: String = if (inWritePass) "w" else "this._io"
+
+  // // ── write method headers / footers ──────────────────────────
+
+  // override def writeHeader(endian: Option[FixedEndian], isEmpty: Boolean): Unit = {
+  //   inWritePass = true
+  //   val typeName = types2class(typeProvider.nowClass.name)
+  //   endian match {
+  //     case None =>
+  //       out.puts
+  //       out.puts(s"func (this *$typeName) _write__seq(w *kaitai.Writer) (err error) {")
+  //       out.inc
+  //     case Some(e) =>
+  //       out.puts
+  //       out.puts(s"func (this *$typeName) _write__seq_${e.toSuffix}(w *kaitai.Writer) (err error) {")
+  //       out.inc
+  //   }
+  //   if (isEmpty)
+  //     out.puts("return err")
+  // }
+
+  // override def writeFooter(): Unit = {
+  //   inWritePass = false
+  //   out.puts("return err")
+  //   universalFooter
+  // }
+
+  // override def runWriteCalc(): Unit = {
+  //   out.puts
+  //   out.puts(s"switch ${privateMemberName(EndianIdentifier)} {")
+  //   out.puts("case 0:")
+  //   out.inc
+  //   out.puts("err = this._write__seq_be(w)")
+  //   out.dec
+  //   out.puts("case 1:")
+  //   out.inc
+  //   out.puts("err = this._write__seq_le(w)")
+  //   out.dec
+  //   out.puts("default:")
+  //   out.inc
+  //   out.puts(s"err = ${GoCompiler.ksErrorName(UndecidedEndiannessError)}{}")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // override def writeInstanceHeader(instName: InstanceIdentifier): Unit = {
+  //   inWritePass = true
+  //   val typeName = types2class(typeProvider.nowClass.name)
+  //   out.puts
+  //   out.puts(s"func (this *$typeName) _write_${idToStr(instName)}(w *kaitai.Writer) (err error) {")
+  //   out.inc
+  //   instanceClearWriteFlag(instName)
+  // }
+
+  // override def writeInstanceFooter(): Unit = {
+  //   inWritePass = false
+  //   out.puts("return err")
+  //   universalFooter
+  // }
+
+  // // ── check method headers / footers ──────────────────────────
+
+  // override def checkHeader(): Unit = {
+  //   val typeName = types2class(typeProvider.nowClass.name)
+  //   out.puts
+  //   out.puts(s"func (this *$typeName) _check() (err error) {")
+  //   out.inc
+  // }
+
+  // override def checkFooter(): Unit = {
+  //   out.puts("return err")
+  //   universalFooter
+  // }
+
+  // override def checkInstanceHeader(instName: InstanceIdentifier): Unit = {
+  //   val typeName = types2class(typeProvider.nowClass.name)
+  //   out.puts
+  //   out.puts(s"func (this *$typeName) _check_${idToStr(instName)}() (err error) {")
+  //   out.inc
+  // }
+
+  // override def checkInstanceFooter(): Unit = {
+  //   out.puts("return err")
+  //   universalFooter
+  // }
+
+  // // ── attribute setter (seq attrs) ─────────────────────────────
+
+  // override def attributeSetter(attrName: Identifier, attrType: DataType, isNullable: Boolean): Unit = {
+  //   if (!attrName.isInstanceOf[InstanceIdentifier]) {
+  //     val typeName  = types2class(typeProvider.nowClass.name)
+  //     val fieldName = idToStr(attrName)
+  //     val natType   = kaitaiType2NativeType(attrType)
+  //     out.puts
+  //     out.puts(s"func (this *$typeName) Set${fieldName}(v $natType) {")
+  //     out.inc
+  //     out.puts(s"this.$fieldName = v")
+  //     out.dec
+  //     out.puts("}")
+  //   }
+  // }
+
+  // // ── instance write-flag management ───────────────────────────
+
+  // override def instanceWriteFlagDeclaration(attrName: InstanceIdentifier): Unit = {
+  //   out.puts(s"_wf_${idToStr(attrName)} bool")
+  //   out.puts(s"_enabled_${idToStr(attrName)} bool")
+  // }
+
+  // override def instanceWriteFlagInit(attrName: InstanceIdentifier): Unit = {
+  //   instanceClearWriteFlag(attrName)
+  //   out.puts(s"this._enabled_${idToStr(attrName)} = true")
+  // }
+
+  // override def instanceSetWriteFlag(instName: InstanceIdentifier): Unit =
+  //   out.puts(s"this._wf_${idToStr(instName)} = this._enabled_${idToStr(instName)}")
+
+  // override def instanceClearWriteFlag(instName: InstanceIdentifier): Unit =
+  //   out.puts(s"this._wf_${idToStr(instName)} = false")
+
+  // override def instanceEnabledSetter(instName: InstanceIdentifier): Unit = {
+  //   val typeName = types2class(typeProvider.nowClass.name)
+  //   val name     = idToStr(instName)
+  //   val pubName  = publicMemberName(instName)
+  //   val inst     = typeProvider.nowClass.instances(instName)
+  //   val natType  = kaitaiType2NativeType(inst.dataTypeComposite)
+  //   out.puts
+  //   out.puts(s"func (this *$typeName) Set$pubName(v $natType) {")
+  //   out.inc
+  //   out.puts(s"this.$name = v")
+  //   out.puts(s"this._f_$name = true")
+  //   out.puts(s"this._enabled_$name = true")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // override def instanceInvalidate(instName: InstanceIdentifier): Unit = {
+  //   val typeName = types2class(typeProvider.nowClass.name)
+  //   val name     = idToStr(instName)
+  //   val pubName  = publicMemberName(instName)
+  //   out.puts
+  //   out.puts(s"func (this *$typeName) Invalidate$pubName() {")
+  //   out.inc
+  //   out.puts(s"this._f_$name = false")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // override def instanceCheckWriteFlagAndWrite(instName: InstanceIdentifier): Unit = {
+  //   val name = idToStr(instName)
+  //   out.puts(s"if this._wf_$name {")
+  //   out.inc
+  //   out.puts(s"err = this._write_$name(w)")
+  //   out.puts("if err != nil { return err }")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // // ── primitive write ──────────────────────────────────────────
+
+  // override def attrPrimitiveWrite(
+  //   io: String,
+  //   expr: Ast.expr,
+  //   dt: DataType,
+  //   defEndian: Option[FixedEndian],
+  //   exprTypeOpt: Option[DataType]
+  // ): Unit = {
+  //   val exprStr = expression(expr)
+  //   val stmt = dt match {
+  //     case t: ReadableType =>
+  //       val natType = kaitaiType2NativeType(t)
+  //       s"err = $io.Write${Utils.capitalize(t.apiCall(defEndian))}($natType($exprStr))"
+  //     case BitsType1(bitEndian) =>
+  //       val boolToInt = s"func() uint64 { if $exprStr { return 1 }; return 0 }()"
+  //       s"err = $io.WriteBitsInt${Utils.upperCamelCase(bitEndian.toSuffix)}(1, $boolToInt)"
+  //     case BitsType(width: Int, bitEndian) =>
+  //       s"err = $io.WriteBitsInt${Utils.upperCamelCase(bitEndian.toSuffix)}($width, uint64($exprStr))"
+  //     case _: BytesType =>
+  //       s"err = $io.WriteBytes($exprStr)"
+  //   }
+  //   out.puts(stmt)
+  //   out.puts("if err != nil { return err }")
+  // }
+
+  // override def attrBytesLimitWrite(io: String, expr: Ast.expr, size: String, term: Int, padRight: Int): Unit = {
+  //   out.puts(s"err = $io.WriteBytesLimit(${expression(expr)}, int64($size), $term, $padRight)")
+  //   out.puts("if err != nil { return err }")
+  // }
+
+  // override def attrUserTypeInstreamWrite(io: String, expr: Ast.expr, t: DataType, exprType: DataType): Unit = {
+  //   val exprStr = expression(expr)
+  //   out.puts(s"err = $exprStr._write__seq($io)")
+  //   out.puts("if err != nil { return err }")
+  // }
+
+  // override def exprStreamToByteArray(ioFixed: String): String = {
+  //   val baseName = ioFixed.stripPrefix("_io_")
+  //   s"_buf_${baseName}.Bytes()"
+  // }
+
+  // override def attrSetProperty(base: Ast.expr, propName: Identifier, value: String): Unit =
+  //   out.puts(s"${expression(base)}.${idToStr(propName)} = $value")
+
+  // // ── sub-IO write-back (for UserTypeFromBytes) ────────────────
+
+  // override def allocateIOFixed(varName: Identifier, size: String): String = {
+  //   val baseName = idToStr(varName)
+  //   val bufName  = s"_buf_$baseName"
+  //   val ioName   = s"_io_$baseName"
+  //   importList.add("bytes")
+  //   out.puts(s"var $bufName bytes.Buffer")
+  //   out.puts(s"$ioName := kaitai.NewWriter(&$bufName)")
+  //   ioName
+  // }
+
+  // override def exprIORemainingSize(io: String): String = s"$io.RemainingSize()"
+
+  // override def pushPosForSubIOWriteBackHandler(io: String): Unit = {
+  //   importList.add("io")
+  //   out.puts(s"_pos2, err := $io.Pos()")
+  //   out.puts("if err != nil { return err }")
+  // }
+
+  // override def seekRelative(io: String, relPos: String): Unit = {
+  //   importList.add("io")
+  //   out.puts(s"_, err = $io.Seek(int64(_pos2)+int64($relPos), io.SeekStart)")
+  //   out.puts("if err != nil { return err }")
+  // }
+
+  // // For Go we don't register callbacks; instead the sub-IO bytes are flushed
+  // // inline immediately after the write-back block.
+  // override def subIOWriteBackHeader(subIO: String, rep: RepeatSpec, process: Option[ProcessExpr]): String = "w"
+
+  // override def subIOWriteBackFooter(subIO: String): Unit = {
+  //   val baseName = subIO.stripPrefix("_io_")
+  //   val bufName  = s"_buf_$baseName"
+  //   out.puts(s"err = w.WriteBytes($bufName.Bytes())")
+  //   out.puts("if err != nil { return err }")
+  // }
+
+  // override def addChildIO(io: String, childIO: String): Unit = {}
+
+  // // ── unprocess (reverse of process for write pass) ────────────
+
+  // override def attrUnprocess(
+  //   proc: ProcessExpr,
+  //   varSrc: Identifier,
+  //   varDest: Identifier,
+  //   rep: RepeatSpec,
+  //   dataType: BytesType,
+  //   exprTypeOpt: Option[DataType]
+  // ): Unit = {
+  //   val srcExpr = getRawIdExpr(varSrc, rep)
+  //   proc match {
+  //     case ProcessXor(xorValue) =>
+  //       val xorExpr = translator.detectType(xorValue) match {
+  //         case _: IntType   => s"kaitai.ProcessXOR($srcExpr, []byte{${expression(xorValue)}})"
+  //         case _: BytesType => s"kaitai.ProcessXOR($srcExpr, ${expression(xorValue)})"
+  //       }
+  //       handleAssignment(varDest, xorExpr, rep, true, dataType, dataType)
+
+  //     case ProcessZlib =>
+  //       importList.add("bytes")
+  //       importList.add("compress/zlib")
+  //       val tmpBuf = s"_zbuf_${idToStr(varDest)}"
+  //       val tmpW   = s"_zw_${idToStr(varDest)}"
+  //       out.puts(s"var $tmpBuf bytes.Buffer")
+  //       out.puts(s"$tmpW := zlib.NewWriter(&$tmpBuf)")
+  //       out.puts(s"_, err = $tmpW.Write($srcExpr)")
+  //       out.puts("if err != nil { return err }")
+  //       out.puts(s"err = $tmpW.Close()")
+  //       out.puts("if err != nil { return err }")
+  //       handleAssignment(varDest, s"$tmpBuf.Bytes()", rep, true, dataType, dataType)
+
+  //     case ProcessRotate(isLeft, rotValue) =>
+  //       val amount = if (!isLeft) expression(rotValue) else s"8 - (${expression(rotValue)})"
+  //       handleAssignment(varDest, s"kaitai.ProcessRotateLeft($srcExpr, int($amount))", rep, true, dataType, dataType)
+
+  //     case ProcessCustom(name, args) =>
+  //       val baseId    = varSrc match {
+  //         case RawIdentifier(inner) => inner
+  //         case other                => other
+  //       }
+  //       val hookField = s"_write_${name.mkString("_")}_${idToStr(baseId)}"
+  //       val argStr    = args.map(expression).mkString(", ")
+  //       val allArgs   = if (argStr.isEmpty) srcExpr else s"$srcExpr, $argStr"
+  //       val tmpVar    = s"_unproc_${idToStr(baseId)}"
+  //       out.puts(s"var $tmpVar []byte")
+  //       out.puts(s"if this.$hookField != nil {")
+  //       out.inc
+  //       out.puts(s"$tmpVar, err = this.$hookField($allArgs)")
+  //       out.puts("if err != nil { return err }")
+  //       out.dec
+  //       out.puts("} else {")
+  //       out.inc
+  //       out.puts(s"$tmpVar = $srcExpr")
+  //       out.dec
+  //       out.puts("}")
+  //       handleAssignment(varDest, tmpVar, rep, true, dataType, dataType)
+  //   }
+  // }
+
+  // override def attrUnprocessPrepareBeforeSubIOHandler(proc: ProcessExpr, varSrc: Identifier): Unit = {
+  //   proc match {
+  //     case ProcessXor(xorValue)      => out.puts(s"_process_val := ${expression(xorValue)}")
+  //     case ProcessRotate(_, rotValue) => out.puts(s"_process_val := ${expression(rotValue)}")
+  //     case ProcessZlib               => // no value to capture
+  //     case ProcessCustom(name, _) =>
+  //       val baseId = varSrc match {
+  //         case RawIdentifier(inner) => inner
+  //         case other                => other
+  //       }
+  //       out.puts(s"_process_val := this._write_${name.mkString("_")}_${idToStr(baseId)}")
+  //   }
+  // }
+
+  // // ── EOF guard helpers ────────────────────────────────────────
+
+  // override def condIfIsEofHeader(io: String, wantedIsEof: Boolean): Unit = {
+  //   out.puts(s"_eof_tmp, err := $io.EOF()")
+  //   out.puts("if err != nil { return err }")
+  //   val cond = if (!wantedIsEof) "!_eof_tmp" else "_eof_tmp"
+  //   out.puts(s"if $cond {")
+  //   out.inc
+  // }
+
+  // override def condIfIsEofFooter: Unit = universalFooter
+
+  // // ── consistency check helpers ────────────────────────────────
+
+  // override def attrBasicCheck(checkExpr: Ast.expr, actual: Ast.expr, expected: Ast.expr, msg: String): Unit = {
+  //   out.puts(s"if ${expression(checkExpr)} {")
+  //   out.inc
+  //   out.puts(s"""err = kaitai.NewConsistencyError(${expression(Ast.expr.Str(msg))}, ${expression(expected)}, ${expression(actual)})""")
+  //   out.puts("if err != nil { return err }")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // override def attrObjectsEqualCheck(actual: Ast.expr, expected: Ast.expr, msg: String): Unit = {
+  //   out.puts(s"if ${expression(actual)} != ${expression(expected)} {")
+  //   out.inc
+  //   out.puts(s"""err = kaitai.NewConsistencyError(${expression(Ast.expr.Str(msg))}, ${expression(expected)}, ${expression(actual)})""")
+  //   out.puts("if err != nil { return err }")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // override def attrParentParamCheck(
+  //   actualParentExpr: Ast.expr,
+  //   ut: UserType,
+  //   shouldDependOnIo: Option[Boolean],
+  //   msg: String
+  // ): Unit = {
+  //   val (expectedParent, dependsOnIo) = ut.forcedParent match {
+  //     case Some(USER_TYPE_NO_PARENT) => ("nil", false)
+  //     case Some(fp)                  => (expression(fp), userExprDependsOnIo(fp))
+  //     case None                      => ("this", false)
+  //   }
+  //   if (shouldDependOnIo.map(shouldDepend => dependsOnIo != shouldDepend).getOrElse(false))
+  //     return
+  //   out.puts(s"if ${expression(actualParentExpr)} != $expectedParent {")
+  //   out.inc
+  //   out.puts(s"""err = kaitai.NewConsistencyError(${expression(Ast.expr.Str(msg))}, $expectedParent, ${expression(actualParentExpr)})""")
+  //   out.puts("if err != nil { return err }")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // override def attrIsEofCheck(io: String, expectedIsEof: Boolean, msg: String): Unit = {
+  //   out.puts(s"_eof_chk, err := $io.EOF()")
+  //   out.puts("if err != nil { return err }")
+  //   val cond = if (expectedIsEof) "!_eof_chk" else "_eof_chk"
+  //   out.puts(s"if $cond {")
+  //   out.inc
+  //   out.puts(s"""err = kaitai.NewConsistencyError(${expression(Ast.expr.Str(msg))}, 0, ${exprIORemainingSize(io)})""")
+  //   out.puts("if err != nil { return err }")
+  //   out.dec
+  //   out.puts("}")
+  // }
+
+  // // ── enum integer type for write ──────────────────────────────
+
+  // override def internalEnumIntType(basedOn: IntType): DataType = basedOn
 }
 
 object GoCompiler extends LanguageCompilerStatic
