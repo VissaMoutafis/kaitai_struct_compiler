@@ -14,6 +14,16 @@ class GoClassCompiler(
 ) extends ClassCompiler(classSpecs, topClass, config, GoCompiler) {
 
   override def compileClass(curClass: ClassSpec): Unit = {
+    try {
+      compileClassInternal(curClass)
+    } catch {
+      case e: Throwable =>
+       System.err.println(s"[ERROR] in ${curClass.name.mkString(".")}: ${e.getClass.getName}: ${e.getMessage}")
+      e.getStackTrace.take(20).foreach(f => System.err.println(s"  at $f"))
+      throw e
+    }
+  }
+  def compileClassInternal(curClass: ClassSpec): Unit = {
     provider.nowClass = curClass
 
     val extraAttrs = List(
@@ -45,6 +55,14 @@ class GoClassCompiler(
 
     compileAttrReaders(curClass.seq ++ extraAttrs)
     
+    if (config.oracleHooks) {
+      lang.compileExtraPass(curClass.seq)
+    }
+
+    // compile write methods if applicable
+    if (config.readWrite) {
+      compileWrite(curClass.seq, curClass.instances, curClass.meta.endian)
+    }
 
     // Recursive types
     compileSubclasses(curClass)
@@ -59,9 +77,7 @@ class GoClassCompiler(
       curClass.params
     )
     compileEagerRead(curClass.seq, curClass.meta.endian)
-    if (config.oracleHooks) {
-      lang.compileExtraPass(curClass.seq)
-    }
+    
     lang.classConstructorFooter
   }
 

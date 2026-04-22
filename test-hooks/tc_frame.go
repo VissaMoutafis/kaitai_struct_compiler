@@ -46,6 +46,7 @@ type TcFrame struct {
 	_root *TcFrame
 	_parent kaitai.Struct
 	_raw_Pdu []byte
+	Pdu int
 	_raw__raw_Pdu []byte
 	_f_fecfOffset bool
 	fecfOffset int
@@ -54,6 +55,7 @@ type TcFrame struct {
 	_f_pduOffset bool
 	pduOffset int
 	_read_encode_custom_Pdu func([]byte) ([]byte, error)
+	_write_encode_custom_Pdu func([]byte) ([]byte, error)
 }
 func NewTcFrame(sa *SecurityAssociation, hasSegmentationHeader bool, hasFecf bool, ivLen uint8, lenPad uint8, lenSeqNum uint8, epIvLen uint8, epMacLen uint8, epChallengeLen uint8, epKeyLen uint8, epArsnLength uint8, epKeyStateLen uint8, lengthMultiplier uint8) *TcFrame {
 	return &TcFrame{
@@ -79,6 +81,10 @@ func (this TcFrame) IO_() *kaitai.Stream {
 
 func (this *TcFrame) SetProcess_encode_custom_Pdu(fn func([]byte) ([]byte, error)) {
 	this._read_encode_custom_Pdu = fn
+}
+
+func (this *TcFrame) SetUnprocess_encode_custom_Pdu(fn func([]byte) ([]byte, error)) {
+	this._write_encode_custom_Pdu = fn
 }
 
 func (this *TcFrame) Read(io *kaitai.Stream, parent kaitai.Struct, root *TcFrame) (err error) {
@@ -139,49 +145,6 @@ func (this *TcFrame) Read(io *kaitai.Stream, parent kaitai.Struct, root *TcFrame
 		this.Fecf = uint16(tmp7)
 	}
 	return err
-}
-
-func (this *TcFrame) FromArgs(args map[string]interface{}) error {
-	if v_args, ok := args["primary_header"].(map[string]interface{}); ok {
-		this.PrimaryHeader = NewTcFrame_PrimaryHeaderT()
-		if err := this.PrimaryHeader.FromArgs(v_args); err != nil { return err }
-	}
-	if v_args, ok := args["segment_header"].(map[string]interface{}); ok {
-		this.SegmentHeader = NewTcFrame_SegmentHeaderT()
-		if err := this.SegmentHeader.FromArgs(v_args); err != nil { return err }
-	}
-	if v_args, ok := args["sdls_header"].(map[string]interface{}); ok {
-		this.IvLen, ok := v_args["iv_len"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument iv_len for sdls_header") }
-		this.LenPad, ok := v_args["len_pad"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument len_pad for sdls_header") }
-		this.LenSeqNum, ok := v_args["len_seq_num"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument len_seq_num for sdls_header") }
-		this.SdlsHeader = NewSdls_SdlsSecurityHeaderT(this.IvLen, this.LenPad, this.LenSeqNum)
-		if err := this.SdlsHeader.FromArgs(v_args); err != nil { return err }
-	}
-	if v_args, ok := args["pdu"].(map[string]interface{}); ok {
-		this.LengthMultiplier, ok := v_args["length_multiplier"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument length_multiplier for pdu") }
-		this.EpIvLen, ok := v_args["ep_iv_len"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument ep_iv_len for pdu") }
-		this.EpMacLen, ok := v_args["ep_mac_len"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument ep_mac_len for pdu") }
-		this.EpChallengeLen, ok := v_args["ep_challenge_len"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument ep_challenge_len for pdu") }
-		this.EpKeyLen, ok := v_args["ep_key_len"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument ep_key_len for pdu") }
-		this.EpArsnLength, ok := v_args["ep_arsn_length"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument ep_arsn_length for pdu") }
-		this.EpKeyStateLen, ok := v_args["ep_key_state_len"].(uint8)
-		if !ok { return fmt.Errorf("Issue yielding argument ep_key_state_len for pdu") }
-		this.Pdu = NewTlvPacket(this.LengthMultiplier, this.EpIvLen, this.EpMacLen, this.EpChallengeLen, this.EpKeyLen, this.EpArsnLength, this.EpKeyStateLen)
-		if err := this.Pdu.FromArgs(v_args); err != nil { return err }
-	}
-	if v, ok := args["fecf"]; ok {
-		this.Fecf = uint16(parseUint64(v))
-	}
-	return nil
 }
 
 /**
@@ -255,6 +218,133 @@ func (this *TcFrame) PduOffset() (v int, err error) {
 /**
  * Frame Error Control Field (CRC-16/CCITT). Optional, 2 bytes.
  */
+
+func (this *TcFrame) FromArgs(args map[string]interface{}) error {
+	if v_args, ok := args["primary_header"].(map[string]interface{}); ok {
+		this.PrimaryHeader = NewTcFrame_PrimaryHeaderT()
+		if err := this.PrimaryHeader.FromArgs(v_args); err != nil { return err }
+	}
+	else {
+		return fmt.Errorf("Issue yielding struct for primary_header")
+	}
+	if v_args, ok := args["segment_header"].(map[string]interface{}); ok {
+		this.SegmentHeader = NewTcFrame_SegmentHeaderT()
+		if err := this.SegmentHeader.FromArgs(v_args); err != nil { return err }
+	}
+	else {
+		return fmt.Errorf("Issue yielding struct for segment_header")
+	}
+	if v_args, ok := args["sdls_header"].(map[string]interface{}); ok {
+		if v, ok := args["iv_len"]; ok {
+			this.IvLen = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for iv_len")
+		}
+		if v, ok := args["len_pad"]; ok {
+			this.LenPad = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for len_pad")
+		}
+		if v, ok := args["len_seq_num"]; ok {
+			this.LenSeqNum = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for len_seq_num")
+		}
+		this.SdlsHeader = NewSdls_SdlsSecurityHeaderT(this.IvLen, this.LenPad, this.LenSeqNum)
+		if err := this.SdlsHeader.FromArgs(v_args); err != nil { return err }
+	}
+	else {
+		return fmt.Errorf("Issue yielding struct for sdls_header")
+	}
+	if v_args, ok := args["pdu"].(map[string]interface{}); ok {
+		if v, ok := args["length_multiplier"]; ok {
+			this.LengthMultiplier = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for length_multiplier")
+		}
+		if v, ok := args["ep_iv_len"]; ok {
+			this.EpIvLen = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for ep_iv_len")
+		}
+		if v, ok := args["ep_mac_len"]; ok {
+			this.EpMacLen = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for ep_mac_len")
+		}
+		if v, ok := args["ep_challenge_len"]; ok {
+			this.EpChallengeLen = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for ep_challenge_len")
+		}
+		if v, ok := args["ep_key_len"]; ok {
+			this.EpKeyLen = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for ep_key_len")
+		}
+		if v, ok := args["ep_arsn_length"]; ok {
+			this.EpArsnLength = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for ep_arsn_length")
+		}
+		if v, ok := args["ep_key_state_len"]; ok {
+			this.EpKeyStateLen = uint8(parseUint64(v))
+		}
+		else {
+			return fmt.Errorf("Issue yielding integer for ep_key_state_len")
+		}
+		this.Pdu = NewTlvPacket(this.LengthMultiplier, this.EpIvLen, this.EpMacLen, this.EpChallengeLen, this.EpKeyLen, this.EpArsnLength, this.EpKeyStateLen)
+		if err := this.Pdu.FromArgs(v_args); err != nil { return err }
+	}
+	else {
+		return fmt.Errorf("Issue yielding struct for pdu")
+	}
+	if v, ok := args["fecf"]; ok {
+		this.Fecf = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for fecf")
+	}
+	return nil
+}
+
+func (this *TcFrame) _write__seq(w *kaitai.Writer) (err error) {
+	err = this.PrimaryHeader._write__seq(w)
+	if err != nil { return err }
+	if (this.HasSegmentationHeader) {
+		err = this.SegmentHeader._write__seq(w)
+		if err != nil { return err }
+	}
+	err = this.SdlsHeader._write__seq(w)
+	if err != nil { return err }
+	var _wbuf_Pdu bytes.Buffer
+	_wstream_Pdu := kaitai.NewWriter(&_wbuf_Pdu)
+	err = this.Pdu._write__seq(_wstream_Pdu)
+	if err != nil { return err }
+	var _wproc_Pdu []byte
+	if this._write_encode_custom_Pdu != nil {
+		_wproc_Pdu, err = this._write_encode_custom_Pdu(_wbuf_Pdu.Bytes())
+		if err != nil { return err }
+	} else {
+		_wproc_Pdu = _wbuf_Pdu.Bytes()
+	}
+	err = w.WriteBytes(_wproc_Pdu)
+	if err != nil { return err }
+	if (this.HasFecf) {
+		err = w.WriteU2be(this.Fecf)
+		if err != nil { return err }
+	}
+	return err
+}
 
 /**
  * 5-byte TC frame primary header (CCSDS 232.0-B-4 §4.1.2).
@@ -362,34 +452,6 @@ func (this *TcFrame_PrimaryHeaderT) Read(io *kaitai.Stream, parent *TcFrame, roo
 	return err
 }
 
-func (this *TcFrame_PrimaryHeaderT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["tfvn"]; ok {
-		this.Tfvn = uint64(parseUint64(v))
-	}
-	if v, ok := args["bypass"]; ok {
-		this.Bypass = parseUint64(v) != 0
-	}
-	if v, ok := args["cc"]; ok {
-		this.Cc = parseUint64(v) != 0
-	}
-	if v, ok := args["spare"]; ok {
-		this.Spare = uint64(parseUint64(v))
-	}
-	if v, ok := args["scid"]; ok {
-		this.Scid = uint64(parseUint64(v))
-	}
-	if v, ok := args["vcid"]; ok {
-		this.Vcid = uint64(parseUint64(v))
-	}
-	if v, ok := args["len_frame"]; ok {
-		this.LenFrame = uint64(parseUint64(v))
-	}
-	if v, ok := args["seq_num"]; ok {
-		this.SeqNum = uint64(parseUint64(v))
-	}
-	return nil
-}
-
 /**
  * Transfer Frame Version Number (2 bits). CCSDS mandates 0 for TC frames.
  */
@@ -422,6 +484,78 @@ func (this *TcFrame_PrimaryHeaderT) FromArgs(args map[string]interface{}) error 
 /**
  * Frame sequence number (8 bits). Wraps at 255.
  */
+
+func (this *TcFrame_PrimaryHeaderT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["tfvn"]; ok {
+		this.Tfvn = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for tfvn")
+	}
+	if v, ok := args["bypass"]; ok {
+		this.Bypass = parseUint64(v) != 0
+	}
+	else {
+		return fmt.Errorf("Issue yielding boolean for bypass")
+	}
+	if v, ok := args["cc"]; ok {
+		this.Cc = parseUint64(v) != 0
+	}
+	else {
+		return fmt.Errorf("Issue yielding boolean for cc")
+	}
+	if v, ok := args["spare"]; ok {
+		this.Spare = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spare")
+	}
+	if v, ok := args["scid"]; ok {
+		this.Scid = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for scid")
+	}
+	if v, ok := args["vcid"]; ok {
+		this.Vcid = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for vcid")
+	}
+	if v, ok := args["len_frame"]; ok {
+		this.LenFrame = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_frame")
+	}
+	if v, ok := args["seq_num"]; ok {
+		this.SeqNum = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for seq_num")
+	}
+	return nil
+}
+
+func (this *TcFrame_PrimaryHeaderT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteBitsIntBe(2, uint64(this.Tfvn))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(1, func() uint64 { if this.Bypass { return 1 }; return 0 }())
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(1, func() uint64 { if this.Cc { return 1 }; return 0 }())
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(2, uint64(this.Spare))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(10, uint64(this.Scid))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(6, uint64(this.Vcid))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(10, uint64(this.LenFrame))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(8, uint64(this.SeqNum))
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Optional 1-byte segment header (CCSDS 232.0-B-4 §4.1.3).
@@ -473,16 +607,6 @@ func (this *TcFrame_SegmentHeaderT) Read(io *kaitai.Stream, parent *TcFrame, roo
 	return err
 }
 
-func (this *TcFrame_SegmentHeaderT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["seq_flags"]; ok {
-		this.SeqFlags = uint64(parseUint64(v))
-	}
-	if v, ok := args["map_id"]; ok {
-		this.MapId = uint64(parseUint64(v))
-	}
-	return nil
-}
-
 /**
  * Sequence flags (2 bits). 0b11 = unsegmented.
  */
@@ -490,3 +614,27 @@ func (this *TcFrame_SegmentHeaderT) FromArgs(args map[string]interface{}) error 
 /**
  * Multiplexer Access Point ID (6 bits). Valid range 0..63.
  */
+
+func (this *TcFrame_SegmentHeaderT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["seq_flags"]; ok {
+		this.SeqFlags = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for seq_flags")
+	}
+	if v, ok := args["map_id"]; ok {
+		this.MapId = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for map_id")
+	}
+	return nil
+}
+
+func (this *TcFrame_SegmentHeaderT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteBitsIntBe(2, uint64(this.SeqFlags))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(6, uint64(this.MapId))
+	if err != nil { return err }
+	return err
+}

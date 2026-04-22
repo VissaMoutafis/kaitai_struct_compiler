@@ -41,6 +41,11 @@ func (this *Sdls) FromArgs(args map[string]interface{}) error {
 	return nil
 }
 
+func (this *Sdls) _write__seq(w *kaitai.Writer) (err error) {
+	return err
+	return err
+}
+
 /**
  * SDLS Security Header (CCSDS 355.0-B-1 §4.1.3.3.2).
  * Minimum 2 bytes (SPI), extended by IV and optional pad length.
@@ -111,22 +116,6 @@ func (this *Sdls_SdlsSecurityHeaderT) Read(io *kaitai.Stream, parent kaitai.Stru
 	return err
 }
 
-func (this *Sdls_SdlsSecurityHeaderT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if v, ok := args["iv"]; ok {
-		this.Iv = parseHexBytes(v)
-	}
-	if v, ok := args["seq_num"]; ok {
-		this.SeqNum = parseHexBytes(v)
-	}
-	if v, ok := args["pad"]; ok {
-		this.Pad = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * Security Parameter Index (16 bits).
  * Identifies the Security Association (SA) containing keys and algorithms.
@@ -147,6 +136,52 @@ func (this *Sdls_SdlsSecurityHeaderT) FromArgs(args map[string]interface{}) erro
  * Specifies number of padding octets appended before encryption.
  * Only present for certain cipher suites (e.g., AES-CBC).
  */
+
+func (this *Sdls_SdlsSecurityHeaderT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for iv")
+	}
+	if v, ok := args["seq_num"]; ok {
+		this.SeqNum = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for seq_num")
+	}
+	if v, ok := args["pad"]; ok {
+		this.Pad = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for pad")
+	}
+	return nil
+}
+
+func (this *Sdls_SdlsSecurityHeaderT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	if (this.LenIv > 0) {
+		err = w.WriteBytes(this.Iv)
+		if err != nil { return err }
+	}
+	if (this.LenSeqNum > 0) {
+		err = w.WriteBytes(this.SeqNum)
+		if err != nil { return err }
+	}
+	if (this.LenPad > 0) {
+		err = w.WriteBytes(this.Pad)
+		if err != nil { return err }
+	}
+	return err
+}
 
 /**
  * SDLS Security Trailer (CCSDS 355.0-B-1 §4.1.3.3.3).
@@ -197,16 +232,6 @@ func (this *Sdls_SdlsSecurityTrailerT) Read(io *kaitai.Stream, parent kaitai.Str
 	return err
 }
 
-func (this *Sdls_SdlsSecurityTrailerT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["padding"]; ok {
-		this.Padding = parseHexBytes(v)
-	}
-	if v, ok := args["mac"]; ok {
-		this.Mac = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * Padding octets (all zeros or random, depending on cipher suite).
  */
@@ -216,3 +241,29 @@ func (this *Sdls_SdlsSecurityTrailerT) FromArgs(args map[string]interface{}) err
  * Authentication tag over protected portions of the frame.
  * Length is a managed parameter (typically 16 bytes for AES-GCM).
  */
+
+func (this *Sdls_SdlsSecurityTrailerT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["padding"]; ok {
+		this.Padding = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for padding")
+	}
+	if v, ok := args["mac"]; ok {
+		this.Mac = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for mac")
+	}
+	return nil
+}
+
+func (this *Sdls_SdlsSecurityTrailerT) _write__seq(w *kaitai.Writer) (err error) {
+	if (this.LenPadding > 0) {
+		err = w.WriteBytes(this.Padding)
+		if err != nil { return err }
+	}
+	err = w.WriteBytes(this.Mac)
+	if err != nil { return err }
+	return err
+}

@@ -151,77 +151,52 @@ func (this *TlvPacket) Read(io *kaitai.Stream, parent kaitai.Struct, root *TlvPa
 	return err
 }
 
-func (this *TlvPacket) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["tag"]; ok {
-		this.Tag = uint8(parseUint64(v))
-	}
-	if v, ok := args["length"]; ok {
-		this.Length = uint16(parseUint64(v))
-	}
-	switch (this.Tag) {
-	case 1:
-		if v_args, ok := args["data_field"].(map[string]interface{}); ok {
-			this.EpKeyLen, ok := v_args["ep_key_len"].(uint8)
-			if !ok { return fmt.Errorf("Issue yielding argument ep_key_len for data_field") }
-			this.EpIvLen, ok := v_args["ep_iv_len"].(uint8)
-			if !ok { return fmt.Errorf("Issue yielding argument ep_iv_len for data_field") }
-			this.EpMacLen, ok := v_args["ep_mac_len"].(uint8)
-			if !ok { return fmt.Errorf("Issue yielding argument ep_mac_len for data_field") }
-			this.DataField = NewEpKeyManagement_OtarCmdT(this.EpKeyLen, this.EpIvLen, this.EpMacLen)
-			if err := this.DataField.FromArgs(v_args); err != nil { return err }
-		}
-	default:
-		return fmt.Errorf("invalid type for data_field: %v", this.Tag)
-	} end switch
-return nil
-}
-
 /**
  * PI nibble — procedure identifier within the service group.
  */
 func (this *TlvPacket) ProcIdent() (v int, err error) {
-if (this._f_procIdent) {
+	if (this._f_procIdent) {
+		return this.procIdent, nil
+	}
+	this._f_procIdent = true
+	this.procIdent = int(this.Tag & 15)
 	return this.procIdent, nil
-}
-this._f_procIdent = true
-this.procIdent = int(this.Tag & 15)
-return this.procIdent, nil
 }
 
 /**
  * PT bit — 0=command, 1=reply.
  */
 func (this *TlvPacket) ProcedureType() (v int, err error) {
-if (this._f_procedureType) {
+	if (this._f_procedureType) {
+		return this.procedureType, nil
+	}
+	this._f_procedureType = true
+	this.procedureType = int((this.Tag >> 7) & 1)
 	return this.procedureType, nil
-}
-this._f_procedureType = true
-this.procedureType = int((this.Tag >> 7) & 1)
-return this.procedureType, nil
 }
 
 /**
  * SG bits — 0=Key Mgmt, 1=SA Mgmt I→R, 2=SA Mgmt R→I, 3=M&C.
  */
 func (this *TlvPacket) ServiceGroup() (v int, err error) {
-if (this._f_serviceGroup) {
+	if (this._f_serviceGroup) {
+		return this.serviceGroup, nil
+	}
+	this._f_serviceGroup = true
+	this.serviceGroup = int((this.Tag >> 4) & 3)
 	return this.serviceGroup, nil
-}
-this._f_serviceGroup = true
-this.serviceGroup = int((this.Tag >> 4) & 3)
-return this.serviceGroup, nil
 }
 
 /**
  * UF bit — 0=CCSDS defined, 1=user defined.
  */
 func (this *TlvPacket) UserFlag() (v int, err error) {
-if (this._f_userFlag) {
+	if (this._f_userFlag) {
+		return this.userFlag, nil
+	}
+	this._f_userFlag = true
+	this.userFlag = int((this.Tag >> 6) & 1)
 	return this.userFlag, nil
-}
-this._f_userFlag = true
-this.userFlag = int((this.Tag >> 6) & 1)
-return this.userFlag, nil
 }
 
 /**
@@ -238,3 +213,63 @@ return this.userFlag, nil
  * Type dispatched directly by the raw tag byte.
  * Unrecognised tags fall through to raw bytes.
  */
+
+func (this *TlvPacket) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["tag"]; ok {
+		this.Tag = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for tag")
+	}
+	if v, ok := args["length"]; ok {
+		this.Length = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for length")
+	}
+	switch (this.Tag) {
+	case 1:
+		if v_args, ok := args["data_field"].(map[string]interface{}); ok {
+			if v, ok := args["ep_key_len"]; ok {
+				this.EpKeyLen = uint8(parseUint64(v))
+			}
+			else {
+				return fmt.Errorf("Issue yielding integer for ep_key_len")
+			}
+			if v, ok := args["ep_iv_len"]; ok {
+				this.EpIvLen = uint8(parseUint64(v))
+			}
+			else {
+				return fmt.Errorf("Issue yielding integer for ep_iv_len")
+			}
+			if v, ok := args["ep_mac_len"]; ok {
+				this.EpMacLen = uint8(parseUint64(v))
+			}
+			else {
+				return fmt.Errorf("Issue yielding integer for ep_mac_len")
+			}
+			this.DataField = NewEpKeyManagement_OtarCmdT(this.EpKeyLen, this.EpIvLen, this.EpMacLen)
+			if err := this.DataField.FromArgs(v_args); err != nil { return err }
+		}
+		else {
+			return fmt.Errorf("Issue yielding struct for data_field")
+		}
+	default:
+		return fmt.Errorf("invalid type for data_field: %v", this.Tag)
+	}
+	return nil
+}
+
+func (this *TlvPacket) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU1(this.Tag)
+	if err != nil { return err }
+	err = w.WriteU2be(this.Length)
+	if err != nil { return err }
+	if (this.Length > 0) {
+		if this.DataField != nil {
+			err = this.DataField._write__seq(w)
+			if err != nil { return err }
+		}
+	}
+	return err
+}

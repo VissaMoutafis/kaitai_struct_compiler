@@ -49,6 +49,11 @@ func (this *EpSaManagement) FromArgs(args map[string]interface{}) error {
 	return nil
 }
 
+func (this *EpSaManagement) _write__seq(w *kaitai.Writer) (err error) {
+	return err
+	return err
+}
+
 /**
  * Create SA Command PDU data field (figure 5-16).
  * All len_ prefix fields are on-wire (explicit bit-width boxes in figure 5-16).
@@ -196,67 +201,6 @@ func (this *EpSaManagement_CreateSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
-func (this *EpSaManagement_CreateSaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if v, ok := args["enc_service_type"]; ok {
-		this.EncServiceType = parseUint64(v) != 0
-	}
-	if v, ok := args["auth_service_type"]; ok {
-		this.AuthServiceType = parseUint64(v) != 0
-	}
-	if v, ok := args["len_sh_iv"]; ok {
-		this.LenShIv = uint64(parseUint64(v))
-	}
-	if v, ok := args["len_sh_sn"]; ok {
-		this.LenShSn = uint64(parseUint64(v))
-	}
-	if v, ok := args["len_sh_pl"]; ok {
-		this.LenShPl = uint64(parseUint64(v))
-	}
-	if v, ok := args["len_sh_mac"]; ok {
-		this.LenShMac = uint8(parseUint64(v))
-	}
-	if v, ok := args["len_enc_cipher_suite"]; ok {
-		this.LenEncCipherSuite = uint8(parseUint64(v))
-	}
-	if v, ok := args["enc_cipher_suite"]; ok {
-		this.EncCipherSuite = parseHexBytes(v)
-	}
-	if v, ok := args["len_iv"]; ok {
-		this.LenIv = uint8(parseUint64(v))
-	}
-	if v, ok := args["iv"]; ok {
-		this.Iv = parseHexBytes(v)
-	}
-	if v, ok := args["len_auth_cipher_suite"]; ok {
-		this.LenAuthCipherSuite = uint8(parseUint64(v))
-	}
-	if v, ok := args["auth_cipher_suite"]; ok {
-		this.AuthCipherSuite = parseHexBytes(v)
-	}
-	if v, ok := args["len_auth_bit_mask"]; ok {
-		this.LenAuthBitMask = uint16(parseUint64(v))
-	}
-	if v, ok := args["auth_bit_mask"]; ok {
-		this.AuthBitMask = parseHexBytes(v)
-	}
-	if v, ok := args["len_arsn"]; ok {
-		this.LenArsn = uint8(parseUint64(v))
-	}
-	if v, ok := args["arsn"]; ok {
-		this.Arsn = parseHexBytes(v)
-	}
-	if v, ok := args["len_arsnw"]; ok {
-		this.LenArsnw = uint8(parseUint64(v))
-	}
-	if v, ok := args["arsnw"]; ok {
-		this.Arsnw = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * SPI of the SA to be created. Values 0 and 65535 are reserved.
  */
@@ -333,6 +277,166 @@ func (this *EpSaManagement_CreateSaCmdT) FromArgs(args map[string]interface{}) e
  * Initial ARSN window value for this SA. Sized by len_arsnw.
  */
 
+func (this *EpSaManagement_CreateSaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if v, ok := args["enc_service_type"]; ok {
+		this.EncServiceType = parseUint64(v) != 0
+	}
+	else {
+		return fmt.Errorf("Issue yielding boolean for enc_service_type")
+	}
+	if v, ok := args["auth_service_type"]; ok {
+		this.AuthServiceType = parseUint64(v) != 0
+	}
+	else {
+		return fmt.Errorf("Issue yielding boolean for auth_service_type")
+	}
+	if v, ok := args["len_sh_iv"]; ok {
+		this.LenShIv = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_sh_iv")
+	}
+	if v, ok := args["len_sh_sn"]; ok {
+		this.LenShSn = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_sh_sn")
+	}
+	if v, ok := args["len_sh_pl"]; ok {
+		this.LenShPl = uint64(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_sh_pl")
+	}
+	if v, ok := args["len_sh_mac"]; ok {
+		this.LenShMac = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_sh_mac")
+	}
+	if v, ok := args["len_enc_cipher_suite"]; ok {
+		this.LenEncCipherSuite = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_enc_cipher_suite")
+	}
+	if v, ok := args["enc_cipher_suite"]; ok {
+		this.EncCipherSuite = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for enc_cipher_suite")
+	}
+	if v, ok := args["len_iv"]; ok {
+		this.LenIv = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_iv")
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for iv")
+	}
+	if v, ok := args["len_auth_cipher_suite"]; ok {
+		this.LenAuthCipherSuite = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_auth_cipher_suite")
+	}
+	if v, ok := args["auth_cipher_suite"]; ok {
+		this.AuthCipherSuite = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for auth_cipher_suite")
+	}
+	if v, ok := args["len_auth_bit_mask"]; ok {
+		this.LenAuthBitMask = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_auth_bit_mask")
+	}
+	if v, ok := args["auth_bit_mask"]; ok {
+		this.AuthBitMask = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for auth_bit_mask")
+	}
+	if v, ok := args["len_arsn"]; ok {
+		this.LenArsn = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_arsn")
+	}
+	if v, ok := args["arsn"]; ok {
+		this.Arsn = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for arsn")
+	}
+	if v, ok := args["len_arsnw"]; ok {
+		this.LenArsnw = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for len_arsnw")
+	}
+	if v, ok := args["arsnw"]; ok {
+		this.Arsnw = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for arsnw")
+	}
+	return nil
+}
+
+func (this *EpSaManagement_CreateSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(1, func() uint64 { if this.EncServiceType { return 1 }; return 0 }())
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(1, func() uint64 { if this.AuthServiceType { return 1 }; return 0 }())
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(6, uint64(this.LenShIv))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(6, uint64(this.LenShSn))
+	if err != nil { return err }
+	err = w.WriteBitsIntBe(2, uint64(this.LenShPl))
+	if err != nil { return err }
+	err = w.WriteU1(this.LenShMac)
+	if err != nil { return err }
+	err = w.WriteU1(this.LenEncCipherSuite)
+	if err != nil { return err }
+	err = w.WriteBytes(this.EncCipherSuite)
+	if err != nil { return err }
+	err = w.WriteU1(this.LenIv)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Iv)
+	if err != nil { return err }
+	err = w.WriteU1(this.LenAuthCipherSuite)
+	if err != nil { return err }
+	err = w.WriteBytes(this.AuthCipherSuite)
+	if err != nil { return err }
+	err = w.WriteU2be(this.LenAuthBitMask)
+	if err != nil { return err }
+	err = w.WriteBytes(this.AuthBitMask)
+	if err != nil { return err }
+	err = w.WriteU1(this.LenArsn)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Arsn)
+	if err != nil { return err }
+	err = w.WriteU1(this.LenArsnw)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Arsnw)
+	if err != nil { return err }
+	return err
+}
+
 /**
  * Delete SA Command PDU data field (figure 5-17). SPI only.
  */
@@ -364,16 +468,25 @@ func (this *EpSaManagement_DeleteSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
+/**
+ * SPI of the SA to be deleted.
+ */
+
 func (this *EpSaManagement_DeleteSaCmdT) FromArgs(args map[string]interface{}) error {
 	if v, ok := args["spi"]; ok {
 		this.Spi = uint16(parseUint64(v))
 	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
 	return nil
 }
 
-/**
- * SPI of the SA to be deleted.
- */
+func (this *EpSaManagement_DeleteSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Expire SA Command PDU data field (figure 5-15). SPI only.
@@ -406,16 +519,25 @@ func (this *EpSaManagement_ExpireSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
+/**
+ * SPI of the SA whose key is to be expired.
+ */
+
 func (this *EpSaManagement_ExpireSaCmdT) FromArgs(args map[string]interface{}) error {
 	if v, ok := args["spi"]; ok {
 		this.Spi = uint16(parseUint64(v))
 	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
 	return nil
 }
 
-/**
- * SPI of the SA whose key is to be expired.
- */
+func (this *EpSaManagement_ExpireSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Read ARSN Command PDU data field (figure 5-22). SPI only.
@@ -448,16 +570,25 @@ func (this *EpSaManagement_ReadArsnCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
+/**
+ * SPI of the SA whose ARSN is to be read.
+ */
+
 func (this *EpSaManagement_ReadArsnCmdT) FromArgs(args map[string]interface{}) error {
 	if v, ok := args["spi"]; ok {
 		this.Spi = uint16(parseUint64(v))
 	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
 	return nil
 }
 
-/**
- * SPI of the SA whose ARSN is to be read.
- */
+func (this *EpSaManagement_ReadArsnCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Read ARSN Reply PDU data field (figure 5-23).
@@ -498,20 +629,34 @@ func (this *EpSaManagement_ReadArsnReplyT) Read(io *kaitai.Stream, parent kaitai
 	return err
 }
 
-func (this *EpSaManagement_ReadArsnReplyT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if v, ok := args["arsn"]; ok {
-		this.Arsn = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * Current ARSN value (ep_arsn_length = 0 bytes).
  * Zero-length in current mission configuration.
  */
+
+func (this *EpSaManagement_ReadArsnReplyT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if v, ok := args["arsn"]; ok {
+		this.Arsn = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for arsn")
+	}
+	return nil
+}
+
+func (this *EpSaManagement_ReadArsnReplyT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Arsn)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Rekey SA Command PDU data field (figure 5-14).
@@ -573,25 +718,6 @@ func (this *EpSaManagement_RekeySaCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	return err
 }
 
-func (this *EpSaManagement_RekeySaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if v, ok := args["new_enc_key_id"]; ok {
-		this.NewEncKeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["new_auth_key_id"]; ok {
-		this.NewAuthKeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["new_arsn"]; ok {
-		this.NewArsn = parseHexBytes(v)
-	}
-	if v, ok := args["new_iv"]; ok {
-		this.NewIv = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * SPI of the SA to be rekeyed.
  */
@@ -614,6 +740,54 @@ func (this *EpSaManagement_RekeySaCmdT) FromArgs(args map[string]interface{}) er
 /**
  * New Initialization Vector (len_iv = 12 bytes).
  */
+
+func (this *EpSaManagement_RekeySaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if v, ok := args["new_enc_key_id"]; ok {
+		this.NewEncKeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for new_enc_key_id")
+	}
+	if v, ok := args["new_auth_key_id"]; ok {
+		this.NewAuthKeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for new_auth_key_id")
+	}
+	if v, ok := args["new_arsn"]; ok {
+		this.NewArsn = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for new_arsn")
+	}
+	if v, ok := args["new_iv"]; ok {
+		this.NewIv = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for new_iv")
+	}
+	return nil
+}
+
+func (this *EpSaManagement_RekeySaCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	err = w.WriteU2be(this.NewEncKeyId)
+	if err != nil { return err }
+	err = w.WriteU2be(this.NewAuthKeyId)
+	if err != nil { return err }
+	err = w.WriteBytes(this.NewArsn)
+	if err != nil { return err }
+	err = w.WriteBytes(this.NewIv)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * SA Status Request Reply PDU data field (figure 5-21). spi(u2) + directive(u1).
@@ -652,20 +826,34 @@ func (this *EpSaManagement_SaStatusReplyT) Read(io *kaitai.Stream, parent kaitai
 	return err
 }
 
-func (this *EpSaManagement_SaStatusReplyT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if v, ok := args["last_state_transition"]; ok {
-		this.LastStateTransition = uint8(parseUint64(v))
-	}
-	return nil
-}
-
 /**
  * Procedure ID of the last executed state transition.
  * Bits [7:6] = previous SA state, bits [1:0] = current SA state.
  */
+
+func (this *EpSaManagement_SaStatusReplyT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if v, ok := args["last_state_transition"]; ok {
+		this.LastStateTransition = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for last_state_transition")
+	}
+	return nil
+}
+
+func (this *EpSaManagement_SaStatusReplyT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	err = w.WriteU1(this.LastStateTransition)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * SA Status Request Command PDU data field (figure 5-20). SPI only.
@@ -698,16 +886,25 @@ func (this *EpSaManagement_SaStatusReqCmdT) Read(io *kaitai.Stream, parent kaita
 	return err
 }
 
+/**
+ * SPI of the SA to query.
+ */
+
 func (this *EpSaManagement_SaStatusReqCmdT) FromArgs(args map[string]interface{}) error {
 	if v, ok := args["spi"]; ok {
 		this.Spi = uint16(parseUint64(v))
 	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
 	return nil
 }
 
-/**
- * SPI of the SA to query.
- */
+func (this *EpSaManagement_SaStatusReqCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Set ARSN Command PDU data field (figure 5-18).
@@ -748,16 +945,6 @@ func (this *EpSaManagement_SetArsnCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	return err
 }
 
-func (this *EpSaManagement_SetArsnCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if v, ok := args["arsn"]; ok {
-		this.Arsn = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * SPI of the SA whose ARSN is to be modified.
  */
@@ -767,6 +954,30 @@ func (this *EpSaManagement_SetArsnCmdT) FromArgs(args map[string]interface{}) er
  * Zero-length in current mission configuration.
  * Update len_ep_arsn when ARSN is in use.
  */
+
+func (this *EpSaManagement_SetArsnCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if v, ok := args["arsn"]; ok {
+		this.Arsn = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for arsn")
+	}
+	return nil
+}
+
+func (this *EpSaManagement_SetArsnCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Arsn)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Set ARSNW Command PDU data field (figure 5-19).
@@ -807,16 +1018,6 @@ func (this *EpSaManagement_SetArsnwCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
-func (this *EpSaManagement_SetArsnwCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if v, ok := args["arsnw"]; ok {
-		this.Arsnw = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * SPI of the SA whose ARSN window is to be modified.
  */
@@ -825,6 +1026,30 @@ func (this *EpSaManagement_SetArsnwCmdT) FromArgs(args map[string]interface{}) e
  * New ARSNW value (ep_arsn_length = 0 bytes).
  * Zero-length in current mission configuration.
  */
+
+func (this *EpSaManagement_SetArsnwCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if v, ok := args["arsnw"]; ok {
+		this.Arsnw = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for arsnw")
+	}
+	return nil
+}
+
+func (this *EpSaManagement_SetArsnwCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Arsnw)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Start SA Command PDU data field (figure 5-12).
@@ -873,20 +1098,6 @@ func (this *EpSaManagement_StartSaCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	return err
 }
 
-func (this *EpSaManagement_StartSaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
-	}
-	if vs, ok := args["gcvids"].([]interface{}); ok {
-		for _, item := range vs {
-			if v, ok := args["gcvids"]; ok {
-				this.Gcvids = uint32(parseUint64(v))
-			}
-		}
-	}
-	return nil
-}
-
 /**
  * SPI of the SA to be started.
  */
@@ -896,6 +1107,40 @@ func (this *EpSaManagement_StartSaCmdT) FromArgs(args map[string]interface{}) er
  * Encoding is mission-specific (§5.5.1.2.2.2 note 1).
  * N is a managed parameter — repeat:eos exhausts the substream.
  */
+
+func (this *EpSaManagement_StartSaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
+	if vs, ok := args["gcvids"].([]interface{}); ok {
+		for _, item := range vs {
+			if v, ok := args["gcvids"]; ok {
+				this.Gcvids = uint32(parseUint64(v))
+			}
+			else {
+				return fmt.Errorf("Issue yielding integer for gcvids")
+			}
+		}
+	}
+	else {
+		return fmt.Errorf("Issue yielding array for gcvids")
+	}
+	return nil
+}
+
+func (this *EpSaManagement_StartSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	for i := 0; i < len(this.Gcvids); i++ {
+		_ = i
+		err = w.WriteU4be(this.Gcvids)
+		if err != nil { return err }
+	}
+	return err
+}
 
 /**
  * Stop SA Command PDU data field (figure 5-13). SPI only.
@@ -928,13 +1173,22 @@ func (this *EpSaManagement_StopSaCmdT) Read(io *kaitai.Stream, parent kaitai.Str
 	return err
 }
 
+/**
+ * SPI of the SA to be stopped.
+ */
+
 func (this *EpSaManagement_StopSaCmdT) FromArgs(args map[string]interface{}) error {
 	if v, ok := args["spi"]; ok {
 		this.Spi = uint16(parseUint64(v))
 	}
+	else {
+		return fmt.Errorf("Issue yielding integer for spi")
+	}
 	return nil
 }
 
-/**
- * SPI of the SA to be stopped.
- */
+func (this *EpSaManagement_StopSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.Spi)
+	if err != nil { return err }
+	return err
+}

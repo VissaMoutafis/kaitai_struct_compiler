@@ -44,6 +44,11 @@ func (this *EpKeyManagement) FromArgs(args map[string]interface{}) error {
 	return nil
 }
 
+func (this *EpKeyManagement) _write__seq(w *kaitai.Writer) (err error) {
+	return err
+	return err
+}
+
 /**
  * Key Activation Command PDU data field (figure 5-4).
  * N × key_id (u2 each). N is a managed parameter — repeat:eos.
@@ -85,20 +90,35 @@ func (this *EpKeyManagement_KeyActivationCmdT) Read(io *kaitai.Stream, parent ka
 	return err
 }
 
+/**
+ * Identifiers of the cryptographic keys to be activated (ep_key_id_size bytes each).
+ */
+
 func (this *EpKeyManagement_KeyActivationCmdT) FromArgs(args map[string]interface{}) error {
 	if vs, ok := args["key_ids"].([]interface{}); ok {
 		for _, item := range vs {
 			if v, ok := args["key_ids"]; ok {
 				this.KeyIds = uint16(parseUint64(v))
 			}
+			else {
+				return fmt.Errorf("Issue yielding integer for key_ids")
+			}
 		}
+	}
+	else {
+		return fmt.Errorf("Issue yielding array for key_ids")
 	}
 	return nil
 }
 
-/**
- * Identifiers of the cryptographic keys to be activated (ep_key_id_size bytes each).
- */
+func (this *EpKeyManagement_KeyActivationCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	for i := 0; i < len(this.KeyIds); i++ {
+		_ = i
+		err = w.WriteU2be(this.KeyIds)
+		if err != nil { return err }
+	}
+	return err
+}
 
 /**
  * Key Deactivation Command PDU data field (figure 5-5).
@@ -141,20 +161,35 @@ func (this *EpKeyManagement_KeyDeactivationCmdT) Read(io *kaitai.Stream, parent 
 	return err
 }
 
+/**
+ * Identifiers of the cryptographic keys to be deactivated.
+ */
+
 func (this *EpKeyManagement_KeyDeactivationCmdT) FromArgs(args map[string]interface{}) error {
 	if vs, ok := args["key_ids"].([]interface{}); ok {
 		for _, item := range vs {
 			if v, ok := args["key_ids"]; ok {
 				this.KeyIds = uint16(parseUint64(v))
 			}
+			else {
+				return fmt.Errorf("Issue yielding integer for key_ids")
+			}
 		}
+	}
+	else {
+		return fmt.Errorf("Issue yielding array for key_ids")
 	}
 	return nil
 }
 
-/**
- * Identifiers of the cryptographic keys to be deactivated.
- */
+func (this *EpKeyManagement_KeyDeactivationCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	for i := 0; i < len(this.KeyIds); i++ {
+		_ = i
+		err = w.WriteU2be(this.KeyIds)
+		if err != nil { return err }
+	}
+	return err
+}
 
 /**
  * Key Destruction Command PDU data field (figure 5-6).
@@ -197,20 +232,35 @@ func (this *EpKeyManagement_KeyDestructionCmdT) Read(io *kaitai.Stream, parent k
 	return err
 }
 
+/**
+ * Identifiers of the cryptographic keys to be destroyed.
+ */
+
 func (this *EpKeyManagement_KeyDestructionCmdT) FromArgs(args map[string]interface{}) error {
 	if vs, ok := args["key_ids"].([]interface{}); ok {
 		for _, item := range vs {
 			if v, ok := args["key_ids"]; ok {
 				this.KeyIds = uint16(parseUint64(v))
 			}
+			else {
+				return fmt.Errorf("Issue yielding integer for key_ids")
+			}
 		}
+	}
+	else {
+		return fmt.Errorf("Issue yielding array for key_ids")
 	}
 	return nil
 }
 
-/**
- * Identifiers of the cryptographic keys to be destroyed.
- */
+func (this *EpKeyManagement_KeyDestructionCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	for i := 0; i < len(this.KeyIds); i++ {
+		_ = i
+		err = w.WriteU2be(this.KeyIds)
+		if err != nil { return err }
+	}
+	return err
+}
 
 /**
  * Key Inventory Command PDU data field (figure 5-9).
@@ -250,16 +300,6 @@ func (this *EpKeyManagement_KeyInventoryCmdT) Read(io *kaitai.Stream, parent kai
 	return err
 }
 
-func (this *EpKeyManagement_KeyInventoryCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["first_key_id"]; ok {
-		this.FirstKeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["last_key_id"]; ok {
-		this.LastKeyId = uint16(parseUint64(v))
-	}
-	return nil
-}
-
 /**
  * First Key ID in the query range.
  */
@@ -267,6 +307,30 @@ func (this *EpKeyManagement_KeyInventoryCmdT) FromArgs(args map[string]interface
 /**
  * Last Key ID in the query range.
  */
+
+func (this *EpKeyManagement_KeyInventoryCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["first_key_id"]; ok {
+		this.FirstKeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for first_key_id")
+	}
+	if v, ok := args["last_key_id"]; ok {
+		this.LastKeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for last_key_id")
+	}
+	return nil
+}
+
+func (this *EpKeyManagement_KeyInventoryCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.FirstKeyId)
+	if err != nil { return err }
+	err = w.WriteU2be(this.LastKeyId)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Key Inventory Reply PDU data field (figure 5-10).
@@ -310,9 +374,16 @@ func (this *EpKeyManagement_KeyInventoryReplyT) Read(io *kaitai.Stream, parent k
 	return err
 }
 
+/**
+ * Number of (key_id, key_state) pairs that follow. On-wire field, 16 bits.
+ */
+
 func (this *EpKeyManagement_KeyInventoryReplyT) FromArgs(args map[string]interface{}) error {
 	if v, ok := args["num_key_states"]; ok {
 		this.NumKeyStates = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for num_key_states")
 	}
 	if vs, ok := args["key_states"].([]interface{}); ok {
 		for _, item := range vs {
@@ -320,14 +391,27 @@ func (this *EpKeyManagement_KeyInventoryReplyT) FromArgs(args map[string]interfa
 				this.KeyStates = NewEpKeyManagement_KeyStatePairT()
 				if err := this.KeyStates.FromArgs(v_args); err != nil { return err }
 			}
+			else {
+				return fmt.Errorf("Issue yielding struct for key_states")
+			}
 		}
+	}
+	else {
+		return fmt.Errorf("Issue yielding array for key_states")
 	}
 	return nil
 }
 
-/**
- * Number of (key_id, key_state) pairs that follow. On-wire field, 16 bits.
- */
+func (this *EpKeyManagement_KeyInventoryReplyT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.NumKeyStates)
+	if err != nil { return err }
+	for i := 0; i < int(this.NumKeyStates); i++ {
+		_ = i
+		err = this.KeyStates._write__seq(w)
+		if err != nil { return err }
+	}
+	return err
+}
 
 /**
  * One (key_id, key_state) pair in a Key Inventory Reply.
@@ -366,16 +450,6 @@ func (this *EpKeyManagement_KeyStatePairT) Read(io *kaitai.Stream, parent *EpKey
 	return err
 }
 
-func (this *EpKeyManagement_KeyStatePairT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["key_id"]; ok {
-		this.KeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["key_state"]; ok {
-		this.KeyState = uint8(parseUint64(v))
-	}
-	return nil
-}
-
 /**
  * Key identifier (ep_key_id_size = 2 bytes).
  */
@@ -384,6 +458,30 @@ func (this *EpKeyManagement_KeyStatePairT) FromArgs(args map[string]interface{})
  * Key lifecycle state (ep_key_state_size = 1 byte).
  * Typical encoding: 0=pre-active 1=active 2=deactivated 3=destroyed.
  */
+
+func (this *EpKeyManagement_KeyStatePairT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for key_id")
+	}
+	if v, ok := args["key_state"]; ok {
+		this.KeyState = uint8(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for key_state")
+	}
+	return nil
+}
+
+func (this *EpKeyManagement_KeyStatePairT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.KeyId)
+	if err != nil { return err }
+	err = w.WriteU1(this.KeyState)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Key Verification Command PDU data field (figure 5-7).
@@ -433,14 +531,33 @@ func (this *EpKeyManagement_KeyVerificationCmdT) FromArgs(args map[string]interf
 	if vs, ok := args["key_challenges"].([]interface{}); ok {
 		for _, item := range vs {
 			if v_args, ok := args["key_challenges"].(map[string]interface{}); ok {
-				this.LenChallenge, ok := v_args["len_challenge"].(uint8)
-				if !ok { return fmt.Errorf("Issue yielding argument len_challenge for key_challenges") }
+				if v, ok := args["len_challenge"]; ok {
+					this.LenChallenge = uint8(parseUint64(v))
+				}
+				else {
+					return fmt.Errorf("Issue yielding integer for len_challenge")
+				}
 				this.KeyChallenges = NewEpKeyManagement_KeyVerificationPairT(this.LenChallenge)
 				if err := this.KeyChallenges.FromArgs(v_args); err != nil { return err }
 			}
+			else {
+				return fmt.Errorf("Issue yielding struct for key_challenges")
+			}
 		}
 	}
+	else {
+		return fmt.Errorf("Issue yielding array for key_challenges")
+	}
 	return nil
+}
+
+func (this *EpKeyManagement_KeyVerificationCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	for i := 0; i < len(this.KeyChallenges); i++ {
+		_ = i
+		err = this.KeyChallenges._write__seq(w)
+		if err != nil { return err }
+	}
+	return err
 }
 
 /**
@@ -483,16 +600,6 @@ func (this *EpKeyManagement_KeyVerificationPairT) Read(io *kaitai.Stream, parent
 	return err
 }
 
-func (this *EpKeyManagement_KeyVerificationPairT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["key_id"]; ok {
-		this.KeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["challenge"]; ok {
-		this.Challenge = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * Key identifier (ep_key_id_size = 2 bytes).
  */
@@ -500,6 +607,30 @@ func (this *EpKeyManagement_KeyVerificationPairT) FromArgs(args map[string]inter
 /**
  * Challenge bytes (len_challenge = 16 bytes).
  */
+
+func (this *EpKeyManagement_KeyVerificationPairT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for key_id")
+	}
+	if v, ok := args["challenge"]; ok {
+		this.Challenge = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for challenge")
+	}
+	return nil
+}
+
+func (this *EpKeyManagement_KeyVerificationPairT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.KeyId)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Challenge)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * Key Verification Reply PDU data field (figure 5-8).
@@ -553,18 +684,45 @@ func (this *EpKeyManagement_KeyVerificationReplyT) FromArgs(args map[string]inte
 	if vs, ok := args["key_responses"].([]interface{}); ok {
 		for _, item := range vs {
 			if v_args, ok := args["key_responses"].(map[string]interface{}); ok {
-				this.LenIv, ok := v_args["len_iv"].(uint8)
-				if !ok { return fmt.Errorf("Issue yielding argument len_iv for key_responses") }
-				this.LenChallenge, ok := v_args["len_challenge"].(uint8)
-				if !ok { return fmt.Errorf("Issue yielding argument len_challenge for key_responses") }
-				this.LenMac, ok := v_args["len_mac"].(uint8)
-				if !ok { return fmt.Errorf("Issue yielding argument len_mac for key_responses") }
+				if v, ok := args["len_iv"]; ok {
+					this.LenIv = uint8(parseUint64(v))
+				}
+				else {
+					return fmt.Errorf("Issue yielding integer for len_iv")
+				}
+				if v, ok := args["len_challenge"]; ok {
+					this.LenChallenge = uint8(parseUint64(v))
+				}
+				else {
+					return fmt.Errorf("Issue yielding integer for len_challenge")
+				}
+				if v, ok := args["len_mac"]; ok {
+					this.LenMac = uint8(parseUint64(v))
+				}
+				else {
+					return fmt.Errorf("Issue yielding integer for len_mac")
+				}
 				this.KeyResponses = NewEpKeyManagement_KeyVerificationResponseT(this.LenIv, this.LenChallenge, this.LenMac)
 				if err := this.KeyResponses.FromArgs(v_args); err != nil { return err }
 			}
+			else {
+				return fmt.Errorf("Issue yielding struct for key_responses")
+			}
 		}
 	}
+	else {
+		return fmt.Errorf("Issue yielding array for key_responses")
+	}
 	return nil
+}
+
+func (this *EpKeyManagement_KeyVerificationReplyT) _write__seq(w *kaitai.Writer) (err error) {
+	for i := 0; i < len(this.KeyResponses); i++ {
+		_ = i
+		err = this.KeyResponses._write__seq(w)
+		if err != nil { return err }
+	}
+	return err
 }
 
 /**
@@ -625,22 +783,6 @@ func (this *EpKeyManagement_KeyVerificationResponseT) Read(io *kaitai.Stream, pa
 	return err
 }
 
-func (this *EpKeyManagement_KeyVerificationResponseT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["key_id"]; ok {
-		this.KeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["iv"]; ok {
-		this.Iv = parseHexBytes(v)
-	}
-	if v, ok := args["challenge"]; ok {
-		this.Challenge = parseHexBytes(v)
-	}
-	if v, ok := args["mac"]; ok {
-		this.Mac = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * Key identifier (ep_key_id_size = 2 bytes).
  */
@@ -656,6 +798,46 @@ func (this *EpKeyManagement_KeyVerificationResponseT) FromArgs(args map[string]i
 /**
  * Challenge MAC (len_mac = 16 bytes).
  */
+
+func (this *EpKeyManagement_KeyVerificationResponseT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for key_id")
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for iv")
+	}
+	if v, ok := args["challenge"]; ok {
+		this.Challenge = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for challenge")
+	}
+	if v, ok := args["mac"]; ok {
+		this.Mac = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for mac")
+	}
+	return nil
+}
+
+func (this *EpKeyManagement_KeyVerificationResponseT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.KeyId)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Iv)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Challenge)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Mac)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * OTAR Command PDU data field (figure 5-3).
@@ -727,29 +909,6 @@ func (this *EpKeyManagement_OtarCmdT) Read(io *kaitai.Stream, parent kaitai.Stru
 	return err
 }
 
-func (this *EpKeyManagement_OtarCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["ep_master_key_id"]; ok {
-		this.EpMasterKeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["iv"]; ok {
-		this.Iv = parseHexBytes(v)
-	}
-	if vs, ok := args["key_blocks"].([]interface{}); ok {
-		for _, item := range vs {
-			if v_args, ok := args["key_blocks"].(map[string]interface{}); ok {
-				this.LenKey, ok := v_args["len_key"].(uint8)
-				if !ok { return fmt.Errorf("Issue yielding argument len_key for key_blocks") }
-				this.KeyBlocks = NewEpKeyManagement_OtarKeyBlockT(this.LenKey)
-				if err := this.KeyBlocks.FromArgs(v_args); err != nil { return err }
-			}
-		}
-	}
-	if v, ok := args["mac"]; ok {
-		this.Mac = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * Key ID of the master key used for authenticated encryption of the upload block.
  */
@@ -768,6 +927,65 @@ func (this *EpKeyManagement_OtarCmdT) FromArgs(args map[string]interface{}) erro
 /**
  * MAC over the upload key block (len_mac bytes).
  */
+
+func (this *EpKeyManagement_OtarCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["ep_master_key_id"]; ok {
+		this.EpMasterKeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for ep_master_key_id")
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for iv")
+	}
+	if vs, ok := args["key_blocks"].([]interface{}); ok {
+		for _, item := range vs {
+			if v_args, ok := args["key_blocks"].(map[string]interface{}); ok {
+				if v, ok := args["len_key"]; ok {
+					this.LenKey = uint8(parseUint64(v))
+				}
+				else {
+					return fmt.Errorf("Issue yielding integer for len_key")
+				}
+				this.KeyBlocks = NewEpKeyManagement_OtarKeyBlockT(this.LenKey)
+				if err := this.KeyBlocks.FromArgs(v_args); err != nil { return err }
+			}
+			else {
+				return fmt.Errorf("Issue yielding struct for key_blocks")
+			}
+		}
+	}
+	else {
+		return fmt.Errorf("Issue yielding array for key_blocks")
+	}
+	if v, ok := args["mac"]; ok {
+		this.Mac = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for mac")
+	}
+	return nil
+}
+
+func (this *EpKeyManagement_OtarCmdT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpMasterKeyId)
+	if err != nil { return err }
+	if (this.LenIv > 0) {
+		err = w.WriteBytes(this.Iv)
+		if err != nil { return err }
+	}
+	for i := 0; i < len(this.KeyBlocks); i++ {
+		_ = i
+		err = this.KeyBlocks._write__seq(w)
+		if err != nil { return err }
+	}
+	err = w.WriteBytes(this.Mac)
+	if err != nil { return err }
+	return err
+}
 
 /**
  * One (key_id, key) pair in an OTAR command.
@@ -809,16 +1027,6 @@ func (this *EpKeyManagement_OtarKeyBlockT) Read(io *kaitai.Stream, parent *EpKey
 	return err
 }
 
-func (this *EpKeyManagement_OtarKeyBlockT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["key_id"]; ok {
-		this.KeyId = uint16(parseUint64(v))
-	}
-	if v, ok := args["key"]; ok {
-		this.Key = parseHexBytes(v)
-	}
-	return nil
-}
-
 /**
  * Encrypted session key identifier (ep_key_id_size bytes).
  */
@@ -826,3 +1034,27 @@ func (this *EpKeyManagement_OtarKeyBlockT) FromArgs(args map[string]interface{})
 /**
  * Encrypted session key material (len_key bytes).
  */
+
+func (this *EpKeyManagement_OtarKeyBlockT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	else {
+		return fmt.Errorf("Issue yielding integer for key_id")
+	}
+	if v, ok := args["key"]; ok {
+		this.Key = parseHexBytes(v)
+	}
+	else {
+		return fmt.Errorf("Issue yielding bytes for key")
+	}
+	return nil
+}
+
+func (this *EpKeyManagement_OtarKeyBlockT) _write__seq(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.KeyId)
+	if err != nil { return err }
+	err = w.WriteBytes(this.Key)
+	if err != nil { return err }
+	return err
+}
