@@ -45,6 +45,10 @@ func (this *EpSaManagement) Read(io *kaitai.Stream, parent kaitai.Struct, root *
 	return err
 }
 
+func (this *EpSaManagement) FromArgs(args map[string]interface{}) error {
+	return nil
+}
+
 /**
  * Create SA Command PDU data field (figure 5-16).
  * All len_ prefix fields are on-wire (explicit bit-width boxes in figure 5-16).
@@ -192,6 +196,67 @@ func (this *EpSaManagement_CreateSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
+func (this *EpSaManagement_CreateSaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if v, ok := args["enc_service_type"]; ok {
+		this.EncServiceType = parseUint64(v) != 0
+	}
+	if v, ok := args["auth_service_type"]; ok {
+		this.AuthServiceType = parseUint64(v) != 0
+	}
+	if v, ok := args["len_sh_iv"]; ok {
+		this.LenShIv = uint64(parseUint64(v))
+	}
+	if v, ok := args["len_sh_sn"]; ok {
+		this.LenShSn = uint64(parseUint64(v))
+	}
+	if v, ok := args["len_sh_pl"]; ok {
+		this.LenShPl = uint64(parseUint64(v))
+	}
+	if v, ok := args["len_sh_mac"]; ok {
+		this.LenShMac = uint8(parseUint64(v))
+	}
+	if v, ok := args["len_enc_cipher_suite"]; ok {
+		this.LenEncCipherSuite = uint8(parseUint64(v))
+	}
+	if v, ok := args["enc_cipher_suite"]; ok {
+		this.EncCipherSuite = parseHexBytes(v)
+	}
+	if v, ok := args["len_iv"]; ok {
+		this.LenIv = uint8(parseUint64(v))
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	if v, ok := args["len_auth_cipher_suite"]; ok {
+		this.LenAuthCipherSuite = uint8(parseUint64(v))
+	}
+	if v, ok := args["auth_cipher_suite"]; ok {
+		this.AuthCipherSuite = parseHexBytes(v)
+	}
+	if v, ok := args["len_auth_bit_mask"]; ok {
+		this.LenAuthBitMask = uint16(parseUint64(v))
+	}
+	if v, ok := args["auth_bit_mask"]; ok {
+		this.AuthBitMask = parseHexBytes(v)
+	}
+	if v, ok := args["len_arsn"]; ok {
+		this.LenArsn = uint8(parseUint64(v))
+	}
+	if v, ok := args["arsn"]; ok {
+		this.Arsn = parseHexBytes(v)
+	}
+	if v, ok := args["len_arsnw"]; ok {
+		this.LenArsnw = uint8(parseUint64(v))
+	}
+	if v, ok := args["arsnw"]; ok {
+		this.Arsnw = parseHexBytes(v)
+	}
+	return nil
+}
+
 /**
  * SPI of the SA to be created. Values 0 and 65535 are reserved.
  */
@@ -299,6 +364,13 @@ func (this *EpSaManagement_DeleteSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
+func (this *EpSaManagement_DeleteSaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	return nil
+}
+
 /**
  * SPI of the SA to be deleted.
  */
@@ -334,6 +406,13 @@ func (this *EpSaManagement_ExpireSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	return err
 }
 
+func (this *EpSaManagement_ExpireSaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	return nil
+}
+
 /**
  * SPI of the SA whose key is to be expired.
  */
@@ -367,6 +446,13 @@ func (this *EpSaManagement_ReadArsnCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	}
 	this.Spi = uint16(tmp22)
 	return err
+}
+
+func (this *EpSaManagement_ReadArsnCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	return nil
 }
 
 /**
@@ -410,6 +496,16 @@ func (this *EpSaManagement_ReadArsnReplyT) Read(io *kaitai.Stream, parent kaitai
 	tmp24 = tmp24
 	this.Arsn = tmp24
 	return err
+}
+
+func (this *EpSaManagement_ReadArsnReplyT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if v, ok := args["arsn"]; ok {
+		this.Arsn = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**
@@ -477,6 +573,25 @@ func (this *EpSaManagement_RekeySaCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	return err
 }
 
+func (this *EpSaManagement_RekeySaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if v, ok := args["new_enc_key_id"]; ok {
+		this.NewEncKeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["new_auth_key_id"]; ok {
+		this.NewAuthKeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["new_arsn"]; ok {
+		this.NewArsn = parseHexBytes(v)
+	}
+	if v, ok := args["new_iv"]; ok {
+		this.NewIv = parseHexBytes(v)
+	}
+	return nil
+}
+
 /**
  * SPI of the SA to be rekeyed.
  */
@@ -537,6 +652,16 @@ func (this *EpSaManagement_SaStatusReplyT) Read(io *kaitai.Stream, parent kaitai
 	return err
 }
 
+func (this *EpSaManagement_SaStatusReplyT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if v, ok := args["last_state_transition"]; ok {
+		this.LastStateTransition = uint8(parseUint64(v))
+	}
+	return nil
+}
+
 /**
  * Procedure ID of the last executed state transition.
  * Bits [7:6] = previous SA state, bits [1:0] = current SA state.
@@ -571,6 +696,13 @@ func (this *EpSaManagement_SaStatusReqCmdT) Read(io *kaitai.Stream, parent kaita
 	}
 	this.Spi = uint16(tmp32)
 	return err
+}
+
+func (this *EpSaManagement_SaStatusReqCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	return nil
 }
 
 /**
@@ -614,6 +746,16 @@ func (this *EpSaManagement_SetArsnCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	tmp34 = tmp34
 	this.Arsn = tmp34
 	return err
+}
+
+func (this *EpSaManagement_SetArsnCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if v, ok := args["arsn"]; ok {
+		this.Arsn = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**
@@ -663,6 +805,16 @@ func (this *EpSaManagement_SetArsnwCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	tmp36 = tmp36
 	this.Arsnw = tmp36
 	return err
+}
+
+func (this *EpSaManagement_SetArsnwCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if v, ok := args["arsnw"]; ok {
+		this.Arsnw = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**
@@ -721,6 +873,20 @@ func (this *EpSaManagement_StartSaCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	return err
 }
 
+func (this *EpSaManagement_StartSaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if vs, ok := args["gcvids"].([]interface{}); ok {
+		for _, item := range vs {
+			if v, ok := args["gcvids"]; ok {
+				this.Gcvids = uint32(parseUint64(v))
+			}
+		}
+	}
+	return nil
+}
+
 /**
  * SPI of the SA to be started.
  */
@@ -760,6 +926,13 @@ func (this *EpSaManagement_StopSaCmdT) Read(io *kaitai.Stream, parent kaitai.Str
 	}
 	this.Spi = uint16(tmp40)
 	return err
+}
+
+func (this *EpSaManagement_StopSaCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	return nil
 }
 
 /**

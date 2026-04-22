@@ -37,6 +37,10 @@ func (this *Sdls) Read(io *kaitai.Stream, parent kaitai.Struct, root *Sdls) (err
 	return err
 }
 
+func (this *Sdls) FromArgs(args map[string]interface{}) error {
+	return nil
+}
+
 /**
  * SDLS Security Header (CCSDS 355.0-B-1 §4.1.3.3.2).
  * Minimum 2 bytes (SPI), extended by IV and optional pad length.
@@ -107,6 +111,22 @@ func (this *Sdls_SdlsSecurityHeaderT) Read(io *kaitai.Stream, parent kaitai.Stru
 	return err
 }
 
+func (this *Sdls_SdlsSecurityHeaderT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["spi"]; ok {
+		this.Spi = uint16(parseUint64(v))
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	if v, ok := args["seq_num"]; ok {
+		this.SeqNum = parseHexBytes(v)
+	}
+	if v, ok := args["pad"]; ok {
+		this.Pad = parseHexBytes(v)
+	}
+	return nil
+}
+
 /**
  * Security Parameter Index (16 bits).
  * Identifies the Security Association (SA) containing keys and algorithms.
@@ -175,6 +195,16 @@ func (this *Sdls_SdlsSecurityTrailerT) Read(io *kaitai.Stream, parent kaitai.Str
 	tmp6 = tmp6
 	this.Mac = tmp6
 	return err
+}
+
+func (this *Sdls_SdlsSecurityTrailerT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["padding"]; ok {
+		this.Padding = parseHexBytes(v)
+	}
+	if v, ok := args["mac"]; ok {
+		this.Mac = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**

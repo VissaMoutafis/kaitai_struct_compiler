@@ -40,6 +40,10 @@ func (this *EpKeyManagement) Read(io *kaitai.Stream, parent kaitai.Struct, root 
 	return err
 }
 
+func (this *EpKeyManagement) FromArgs(args map[string]interface{}) error {
+	return nil
+}
+
 /**
  * Key Activation Command PDU data field (figure 5-4).
  * N × key_id (u2 each). N is a managed parameter — repeat:eos.
@@ -79,6 +83,17 @@ func (this *EpKeyManagement_KeyActivationCmdT) Read(io *kaitai.Stream, parent ka
 		this.KeyIds = append(this.KeyIds, tmp2)
 	}
 	return err
+}
+
+func (this *EpKeyManagement_KeyActivationCmdT) FromArgs(args map[string]interface{}) error {
+	if vs, ok := args["key_ids"].([]interface{}); ok {
+		for _, item := range vs {
+			if v, ok := args["key_ids"]; ok {
+				this.KeyIds = uint16(parseUint64(v))
+			}
+		}
+	}
+	return nil
 }
 
 /**
@@ -126,6 +141,17 @@ func (this *EpKeyManagement_KeyDeactivationCmdT) Read(io *kaitai.Stream, parent 
 	return err
 }
 
+func (this *EpKeyManagement_KeyDeactivationCmdT) FromArgs(args map[string]interface{}) error {
+	if vs, ok := args["key_ids"].([]interface{}); ok {
+		for _, item := range vs {
+			if v, ok := args["key_ids"]; ok {
+				this.KeyIds = uint16(parseUint64(v))
+			}
+		}
+	}
+	return nil
+}
+
 /**
  * Identifiers of the cryptographic keys to be deactivated.
  */
@@ -171,6 +197,17 @@ func (this *EpKeyManagement_KeyDestructionCmdT) Read(io *kaitai.Stream, parent k
 	return err
 }
 
+func (this *EpKeyManagement_KeyDestructionCmdT) FromArgs(args map[string]interface{}) error {
+	if vs, ok := args["key_ids"].([]interface{}); ok {
+		for _, item := range vs {
+			if v, ok := args["key_ids"]; ok {
+				this.KeyIds = uint16(parseUint64(v))
+			}
+		}
+	}
+	return nil
+}
+
 /**
  * Identifiers of the cryptographic keys to be destroyed.
  */
@@ -211,6 +248,16 @@ func (this *EpKeyManagement_KeyInventoryCmdT) Read(io *kaitai.Stream, parent kai
 	}
 	this.LastKeyId = uint16(tmp8)
 	return err
+}
+
+func (this *EpKeyManagement_KeyInventoryCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["first_key_id"]; ok {
+		this.FirstKeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["last_key_id"]; ok {
+		this.LastKeyId = uint16(parseUint64(v))
+	}
+	return nil
 }
 
 /**
@@ -255,12 +302,27 @@ func (this *EpKeyManagement_KeyInventoryReplyT) Read(io *kaitai.Stream, parent k
 		_ = i
 		tmp10 := NewEpKeyManagement_KeyStatePairT()
 		err = tmp10.Read(this._io, this, this._root)
+		this.KeyStates = append(this.KeyStates, tmp10)
 		if err != nil {
 			return err
 		}
-		this.KeyStates = append(this.KeyStates, tmp10)
 	}
 	return err
+}
+
+func (this *EpKeyManagement_KeyInventoryReplyT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["num_key_states"]; ok {
+		this.NumKeyStates = uint16(parseUint64(v))
+	}
+	if vs, ok := args["key_states"].([]interface{}); ok {
+		for _, item := range vs {
+			if v_args, ok := args["key_states"].(map[string]interface{}); ok {
+				this.KeyStates = NewEpKeyManagement_KeyStatePairT()
+				if err := this.KeyStates.FromArgs(v_args); err != nil { return err }
+			}
+		}
+	}
+	return nil
 }
 
 /**
@@ -302,6 +364,16 @@ func (this *EpKeyManagement_KeyStatePairT) Read(io *kaitai.Stream, parent *EpKey
 	}
 	this.KeyState = tmp12
 	return err
+}
+
+func (this *EpKeyManagement_KeyStatePairT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["key_state"]; ok {
+		this.KeyState = uint8(parseUint64(v))
+	}
+	return nil
 }
 
 /**
@@ -349,12 +421,26 @@ func (this *EpKeyManagement_KeyVerificationCmdT) Read(io *kaitai.Stream, parent 
 		}
 		tmp14 := NewEpKeyManagement_KeyVerificationPairT(this.LenChallenge)
 		err = tmp14.Read(this._io, this, this._root)
+		this.KeyChallenges = append(this.KeyChallenges, tmp14)
 		if err != nil {
 			return err
 		}
-		this.KeyChallenges = append(this.KeyChallenges, tmp14)
 	}
 	return err
+}
+
+func (this *EpKeyManagement_KeyVerificationCmdT) FromArgs(args map[string]interface{}) error {
+	if vs, ok := args["key_challenges"].([]interface{}); ok {
+		for _, item := range vs {
+			if v_args, ok := args["key_challenges"].(map[string]interface{}); ok {
+				this.LenChallenge, ok := v_args["len_challenge"].(uint8)
+				if !ok { return fmt.Errorf("Issue yielding argument len_challenge for key_challenges") }
+				this.KeyChallenges = NewEpKeyManagement_KeyVerificationPairT(this.LenChallenge)
+				if err := this.KeyChallenges.FromArgs(v_args); err != nil { return err }
+			}
+		}
+	}
+	return nil
 }
 
 /**
@@ -395,6 +481,16 @@ func (this *EpKeyManagement_KeyVerificationPairT) Read(io *kaitai.Stream, parent
 	tmp16 = tmp16
 	this.Challenge = tmp16
 	return err
+}
+
+func (this *EpKeyManagement_KeyVerificationPairT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["challenge"]; ok {
+		this.Challenge = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**
@@ -445,12 +541,30 @@ func (this *EpKeyManagement_KeyVerificationReplyT) Read(io *kaitai.Stream, paren
 		}
 		tmp18 := NewEpKeyManagement_KeyVerificationResponseT(this.LenIv, this.LenChallenge, this.LenMac)
 		err = tmp18.Read(this._io, this, this._root)
+		this.KeyResponses = append(this.KeyResponses, tmp18)
 		if err != nil {
 			return err
 		}
-		this.KeyResponses = append(this.KeyResponses, tmp18)
 	}
 	return err
+}
+
+func (this *EpKeyManagement_KeyVerificationReplyT) FromArgs(args map[string]interface{}) error {
+	if vs, ok := args["key_responses"].([]interface{}); ok {
+		for _, item := range vs {
+			if v_args, ok := args["key_responses"].(map[string]interface{}); ok {
+				this.LenIv, ok := v_args["len_iv"].(uint8)
+				if !ok { return fmt.Errorf("Issue yielding argument len_iv for key_responses") }
+				this.LenChallenge, ok := v_args["len_challenge"].(uint8)
+				if !ok { return fmt.Errorf("Issue yielding argument len_challenge for key_responses") }
+				this.LenMac, ok := v_args["len_mac"].(uint8)
+				if !ok { return fmt.Errorf("Issue yielding argument len_mac for key_responses") }
+				this.KeyResponses = NewEpKeyManagement_KeyVerificationResponseT(this.LenIv, this.LenChallenge, this.LenMac)
+				if err := this.KeyResponses.FromArgs(v_args); err != nil { return err }
+			}
+		}
+	}
+	return nil
 }
 
 /**
@@ -509,6 +623,22 @@ func (this *EpKeyManagement_KeyVerificationResponseT) Read(io *kaitai.Stream, pa
 	tmp22 = tmp22
 	this.Mac = tmp22
 	return err
+}
+
+func (this *EpKeyManagement_KeyVerificationResponseT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	if v, ok := args["challenge"]; ok {
+		this.Challenge = parseHexBytes(v)
+	}
+	if v, ok := args["mac"]; ok {
+		this.Mac = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**
@@ -583,10 +713,10 @@ func (this *EpKeyManagement_OtarCmdT) Read(io *kaitai.Stream, parent kaitai.Stru
 		}
 		tmp26 := NewEpKeyManagement_OtarKeyBlockT(this.LenKey)
 		err = tmp26.Read(this._io, this, this._root)
+		this.KeyBlocks = append(this.KeyBlocks, tmp26)
 		if err != nil {
 			return err
 		}
-		this.KeyBlocks = append(this.KeyBlocks, tmp26)
 	}
 	tmp27, err := this._io.ReadBytes(int(this.LenMac))
 	if err != nil {
@@ -595,6 +725,29 @@ func (this *EpKeyManagement_OtarCmdT) Read(io *kaitai.Stream, parent kaitai.Stru
 	tmp27 = tmp27
 	this.Mac = tmp27
 	return err
+}
+
+func (this *EpKeyManagement_OtarCmdT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["ep_master_key_id"]; ok {
+		this.EpMasterKeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["iv"]; ok {
+		this.Iv = parseHexBytes(v)
+	}
+	if vs, ok := args["key_blocks"].([]interface{}); ok {
+		for _, item := range vs {
+			if v_args, ok := args["key_blocks"].(map[string]interface{}); ok {
+				this.LenKey, ok := v_args["len_key"].(uint8)
+				if !ok { return fmt.Errorf("Issue yielding argument len_key for key_blocks") }
+				this.KeyBlocks = NewEpKeyManagement_OtarKeyBlockT(this.LenKey)
+				if err := this.KeyBlocks.FromArgs(v_args); err != nil { return err }
+			}
+		}
+	}
+	if v, ok := args["mac"]; ok {
+		this.Mac = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**
@@ -654,6 +807,16 @@ func (this *EpKeyManagement_OtarKeyBlockT) Read(io *kaitai.Stream, parent *EpKey
 	tmp29 = tmp29
 	this.Key = tmp29
 	return err
+}
+
+func (this *EpKeyManagement_OtarKeyBlockT) FromArgs(args map[string]interface{}) error {
+	if v, ok := args["key_id"]; ok {
+		this.KeyId = uint16(parseUint64(v))
+	}
+	if v, ok := args["key"]; ok {
+		this.Key = parseHexBytes(v)
+	}
+	return nil
 }
 
 /**

@@ -8,6 +8,7 @@ import io.kaitai.struct.languages.components._
 import io.kaitai.struct.translators.{GoTranslator, ResultString, TranslatorResult}
 import io.kaitai.struct.{ClassTypeProvider, RuntimeConfig, Utils}
 import io.kaitai.struct.exprlang.Expressions.attr
+import io.kaitai.struct.exprlang.Ast.expr.Name
 
 class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   extends LanguageCompiler(typeProvider, config)
@@ -730,9 +731,32 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         dataType match {
           case _: UserTypeFromBytes | _: UserTypeInstream =>
             // nested struct — recurse
-            out.puts(s"""if v, ok := args["$keyName"].(map[string]interface{}); ok {""")
+            out.puts(s"""if v_args, ok := args["$keyName"].(map[string]interface{}); ok {""")
             out.inc
-            out.puts(s"if err := this.$fieldName.FromArgs(v); err != nil { return err }")
+            // set a new instance of the struct to this field
+            val constructorArgs = dataType match {
+              case ut: UserTypeFromBytes => ut.args
+              case ut: UserTypeInstream => ut.args
+              case _ => Nil
+            }
+
+            val constructorArgsStr = constructorArgs.map(expression).mkString(", ")
+            val constructorName = dataType match {
+              case ut: UserTypeFromBytes => types2class(ut.classSpec.get.name)
+              case ut: UserTypeInstream => types2class(ut.classSpec.get.name)
+              case _ => ""
+            }
+            // for every one of the arguments grab the value from the map. 
+            constructorArgs.foreach { arg => arg match {
+                case Name(id) => 
+                  val argType = translator.detectType(arg)
+                  out.puts(s"${translator.translate(arg)}, ok := v_args[\"${id.name}\"].(${kaitaiType2NativeType(argType)})")
+                  out.puts(s"if !ok { return fmt.Errorf(\"Issue yielding argument ${id.name} for $keyName\") }")
+                case _ => throw new IllegalArgumentException(s"Unsupported argument type: $arg")
+              } 
+            }
+            out.puts(s"this.$fieldName = New$constructorName($constructorArgsStr)")
+            out.puts(s"if err := this.$fieldName.FromArgs(v_args); err != nil { return err }")
             out.dec
             out.puts("}")
 
@@ -765,46 +789,56 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
             out.puts(s"this.$fieldName = v")
             out.dec
             out.puts("}")
+          case SwitchType(attrId, on, cases, _, _) => {
+            out.puts(s"switch (${translator.translate(on)}) {")
 
+            cases.foreach { case (caseExpr, caseType) =>
+              if (caseExpr != SwitchType.ELSE_CONST) {
+                // Generate the case label — use the KSY expression string as the key
+                // e.g. "ep_key_management::otar_cmd_t(ep_key_len, ep_iv_len, ep_mac_len)"
+                val caseLabel = translator.translate(caseExpr)
+                
+                val constructorArgs = caseType match {
+                  case ut: UserTypeFromBytes => ut.args
+                  case ut: UserTypeInstream => ut.args
+                  case _ => Nil
+                }
+
+                val constructorArgsStr = constructorArgs.map(expression).mkString(", ")
+                val constructorName = caseType match {
+                  case ut: UserTypeFromBytes => types2class(ut.classSpec.get.name)
+                  case ut: UserTypeInstream => types2class(ut.classSpec.get.name)
+                  case _ => ""
+                }
+
+                out.puts(s"""case $caseLabel:""")
+                out.inc
+
+                attrFromArgs(id, caseType, NoRepeat)
+                out.dec 
+              }
+            }
+
+            // default case
+            out.puts("default:")
+            out.inc
+            out.puts(s"""return fmt.Errorf("invalid type for $keyName: %v", ${translator.translate(on)})""")
+            out.dec
+                
+
+            out.puts("}")  // end switch
+            out.dec
+          }
           case _ => throw new IllegalArgumentException(s"Unsupported data type: $dataType")
         }
 
       case RepeatExpr(_) | RepeatEos => 
         attrFromRepeatArgs(id, dataType, rep)
-        // // repeated field — iterate slice
-        // val elemType = dataType match {
-        //   case at: ArrayTypeInStream => at.elType
-        //   case other => other
-        // }
-        // out.puts(s"""if vs, ok := args["$keyName"].([]interface{}); ok {""")
-        // out.inc
-        // out.puts(s"for _, item := range vs {")
-        // out.inc
-        // elemType match {
-        //   case _: UserType =>
-        //     val typeName = kaitaiType2NativeType(elemType).stripPrefix("*")
-        //     out.puts(s"if m, ok := item.(map[string]interface{}); ok {")
-        //     out.inc
-        //     out.puts(s"elem := New$typeName()")
-        //     out.puts(s"if err := elem.FromArgs(m); err != nil { return err }")
-        //     out.puts(s"this.$fieldName = append(this.$fieldName, elem)")
-        //     out.dec
-        //     out.puts("}")
-        //   case _: IntType =>
-        //     val goType = kaitaiType2NativeType(elemType)
-        //     out.puts(s"this.$fieldName = append(this.$fieldName, $goType(parseUint64(item)))")
-        //   case _: BytesType =>
-        //     out.puts(s"this.$fieldName = append(this.$fieldName, parseHexBytes(item))")
-        //   case _ =>
-        // }
-        // out.dec
-        // out.puts("}")
-        // out.dec
-        // out.puts("}")
-
+      
       case _ =>
     }
   }
+  
 
   // ─────────────────────────────────────────────────────────────
   // Write pass
