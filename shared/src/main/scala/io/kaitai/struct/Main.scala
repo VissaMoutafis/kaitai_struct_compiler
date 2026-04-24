@@ -81,8 +81,6 @@ object Main {
         new GraphvizClassCompiler(specs, spec)
       case GoCompiler =>
         new GoClassCompiler(specs, spec, config)
-      case GoOracleCompiler =>
-        new GoOracleClassCompiler(specs, spec, config)
       case RustCompiler =>
         new RustClassCompiler(specs, spec, config)
       case ConstructClassCompiler =>

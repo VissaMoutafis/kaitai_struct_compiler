@@ -74,8 +74,8 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
       case _ =>
     }
     // Emit hook function fields for any seq attr using a custom process.
-    // Read hook: _read_<hookName>_<fieldId>
-    // Write hook (readWrite only): _write_<hookName>_<fieldId>
+    // Read hook: _read_<hookName>_<fieldId>([]byte, args...) ([]byte, error)
+    // Write hook (readWrite only): _write_<hookName>_<fieldId>([]byte, args...) ([]byte, error)
     typeProvider.nowClass.seq.foreach {
       case a: AttrSpec =>
         val proc = a.dataType match {
@@ -84,12 +84,14 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
           case _                     => None
         }
         proc.foreach {
-          case ProcessCustom(hookName, _) =>
+          case ProcessCustom(hookName, args) =>
+            printf("Emitting hook fields for attr %s with hook %s and args %s\n", a.id, hookName.mkString("_"), args.map(expression).mkString(", "))
             val hook    = hookName.mkString("_")
             val fieldId = idToStr(a.id)
-            out.puts(s"_read_${hook}_${fieldId} func([]byte) ([]byte, error)")
+            val argsTypeStrs = args.map(arg => kaitaiType2NativeType(translator.detectType(arg)))
+            out.puts(s"_read_${hook}_${fieldId} func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)")
             if (config.readWrite)
-              out.puts(s"_write_${hook}_${fieldId} func([]byte) ([]byte, error)")
+              out.puts(s"_write_${hook}_${fieldId} func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)")
           case _ =>
         }
       case _ =>
@@ -212,8 +214,12 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   }
 
   override def attributeDeclaration(attrName: Identifier, attrType: DataType, isNullable: Boolean): Unit = {
-    out.puts(s"${idToStr(attrName)} ${kaitaiType2NativeType(attrType)}")
-    translator.returnRes = None
+    attrName match {
+      case _: InnerSizeIdentifier => // skip — C++ internal, not needed in Go
+      case _ =>
+        out.puts(s"${idToStr(attrName)} ${kaitaiType2NativeType(attrType)}")
+        translator.returnRes = None
+    }
   }
 
   override def attributeReader(attrName: Identifier, attrType: DataType, isNullable: Boolean): Unit = {}
@@ -753,14 +759,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
               case ut: UserTypeInstream => types2class(ut.classSpec.get.name)
               case _ => ""
             }
-            // for every one of the arguments grab the value from the map. 
-            constructorArgs.foreach { arg =>
-              arg match {
-                case Name(id) => 
-                  attrFromArgs(NamedIdentifier(id.name), translator.detectType(arg), NoRepeat)
-                case _ => throw new IllegalArgumentException(s"Unsupported argument type: $arg")
-              } 
-            }
+            
             out.puts(s"this.$fieldName = New$constructorName($constructorArgsStr)")
             out.puts(s"if err := this.$fieldName.FromArgs(v_args); err != nil { return err }")
             out.dec
@@ -886,11 +885,11 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     endian match {
       case None =>
         out.puts
-        out.puts(s"func (this *$typeName) _write__seq(w *kaitai.Writer) (err error) {")
+        out.puts(s"func (this *$typeName) Write(w *kaitai.Writer) (err error) {")
         out.inc
       case Some(e) =>
         out.puts
-        out.puts(s"func (this *$typeName) _write__seq_${e.toSuffix}(w *kaitai.Writer) (err error) {")
+        out.puts(s"func (this *$typeName) Write${Utils.capitalize(e.toSuffix)}(w *kaitai.Writer) (err error) {")
         out.inc
     }
     if (isEmpty)
@@ -907,11 +906,11 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     out.puts(s"switch ${privateMemberName(EndianIdentifier)} {")
     out.puts("case 0:")
     out.inc
-    out.puts("err = this._write__seq_be(w)")
+    out.puts("err = this.WriteBe(w)")
     out.dec
     out.puts("case 1:")
     out.inc
-    out.puts("err = this._write__seq_le(w)")
+    out.puts("err = this.WriteLe(w)")
     out.dec
     out.puts("default:")
     out.inc
@@ -942,20 +941,21 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   }
 
   override def attrWrite(attr: AttrLikeSpec, id: Identifier, defEndian: Option[Endianness]): Unit = {
-    // println(s"[attrWrite] id=${id} dataType=${attr.dataType.getClass.getSimpleName} composite=${attr.dataTypeComposite.getClass.getSimpleName}")
-    val fe = defEndian match {
-      case Some(fe: FixedEndian) => Some(fe)
-      case _                     => None
-    }
-
-    // wrap in conditional if needed
-    attr.cond.ifExpr match {
-      case Some(e) =>
-        condIfHeader(e)
-        attrWrite2(id, attr.dataType, attr.cond.repeat, fe)
-        condIfFooter
-      case None =>
-        attrWrite2(id, attr.dataType, attr.cond.repeat, fe)
+    id match {
+      case _: InnerSizeIdentifier => // skip
+      case _ =>
+        val fe = defEndian match {
+          case Some(fe: FixedEndian) => Some(fe)
+          case _                     => None
+        }
+        attr.cond.ifExpr match {
+          case Some(e) =>
+            condIfHeader(e)
+            attrWrite2(id, attr.dataType, attr.cond.repeat, fe)
+            condIfFooter
+          case None =>
+            attrWrite2(id, attr.dataType, attr.cond.repeat, fe)
+        }
     }
   }
   
@@ -993,16 +993,17 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         val streamVar = s"_wstream_${idToStr(id)}"
         out.puts(s"var $bufVar bytes.Buffer")
         out.puts(s"$streamVar := kaitai.NewWriter(&$bufVar)")
-        out.puts(s"err = $memberExpr._write__seq($streamVar)")
+        out.puts(s"err = $memberExpr.Write($streamVar)")
         out.puts("if err != nil { return err }")
         ut.process match {
-          case Some(ProcessCustom(name, _)) =>
+          case Some(ProcessCustom(name, args)) =>
             val hookField = s"_write_${name.mkString("_")}_${idToStr(id)}"
+            val hookArgsStr = args.map(expression).mkString(", ")
             val tmpVar    = s"_wproc_${idToStr(id)}"
             out.puts(s"var $tmpVar []byte")
             out.puts(s"if this.$hookField != nil {")
             out.inc
-            out.puts(s"$tmpVar, err = this.$hookField($bufVar.Bytes())")
+            out.puts(s"$tmpVar, err = this.$hookField($bufVar.Bytes(), $hookArgsStr)")
             out.puts("if err != nil { return err }")
             out.dec
             out.puts("} else {")
@@ -1018,7 +1019,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         }
 
       case _: UserTypeInstream =>
-        out.puts(s"err = $memberExpr._write__seq(w)")
+        out.puts(s"err = $memberExpr.Write(w)")
         out.puts("if err != nil { return err }")
 
       case bt: BytesType =>
@@ -1047,7 +1048,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
       case st: SwitchType =>
         out.puts(s"if $memberExpr != nil {")
         out.inc
-        out.puts(s"err = $memberExpr._write__seq(w)")
+        out.puts(s"err = $memberExpr.Write(w)")
         out.puts("if err != nil { return err }")
         out.dec
         out.puts("}")
@@ -1116,7 +1117,7 @@ object GoCompiler extends LanguageCompilerStatic
       case InstanceIdentifier(name) => Utils.lowerCamelCase(name)
       case RawIdentifier(innerId) => s"_raw_${idToStr(innerId)}"
       case IoStorageIdentifier(innerId) => s"_io_${idToStr(innerId)}"
-      case InnerSizeIdentifier(innerId) => Utils.upperCamelCase(idToStr(innerId))
+      case InnerSizeIdentifier(innerId) => s"_innersize_${idToStr(innerId)}"
     }
 
   def privateMemberName(id: Identifier): String = s"this.${idToStr(id)}"
