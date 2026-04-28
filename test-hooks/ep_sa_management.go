@@ -49,7 +49,7 @@ func (this *EpSaManagement) FromArgs(args map[string]interface{}) error {
 	return nil
 }
 
-func (this *EpSaManagement) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpSaManagement) Write(w *kaitai.Writer) (err error) {
 	return err
 	return err
 }
@@ -60,7 +60,7 @@ func (this *EpSaManagement) _write__seq(w *kaitai.Writer) (err error) {
  * They configure the SA being created, not the EP session.
  */
 type EpSaManagement_CreateSaCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	EncServiceType bool
 	AuthServiceType bool
 	LenShIv uint64
@@ -101,7 +101,7 @@ func (this *EpSaManagement_CreateSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp1)
+	this.EpSpi = uint16(tmp1)
 	tmp2, err := this._io.ReadBitsIntBe(1)
 	if err != nil {
 		return err
@@ -278,11 +278,11 @@ func (this *EpSaManagement_CreateSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
  */
 
 func (this *EpSaManagement_CreateSaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	if v, ok := args["enc_service_type"]; ok {
 		this.EncServiceType = parseUint64(v) != 0
@@ -395,8 +395,8 @@ func (this *EpSaManagement_CreateSaCmdT) FromArgs(args map[string]interface{}) e
 	return nil
 }
 
-func (this *EpSaManagement_CreateSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_CreateSaCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	err = w.WriteBitsIntBe(1, func() uint64 { if this.EncServiceType { return 1 }; return 0 }())
 	if err != nil { return err }
@@ -441,7 +441,7 @@ func (this *EpSaManagement_CreateSaCmdT) _write__seq(w *kaitai.Writer) (err erro
  * Delete SA Command PDU data field (figure 5-17). SPI only.
  */
 type EpSaManagement_DeleteSaCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	_io *kaitai.Stream
 	_root *EpSaManagement
 	_parent kaitai.Struct
@@ -464,7 +464,7 @@ func (this *EpSaManagement_DeleteSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp20)
+	this.EpSpi = uint16(tmp20)
 	return err
 }
 
@@ -473,17 +473,17 @@ func (this *EpSaManagement_DeleteSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
  */
 
 func (this *EpSaManagement_DeleteSaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	return nil
 }
 
-func (this *EpSaManagement_DeleteSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_DeleteSaCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	return err
 }
@@ -492,7 +492,7 @@ func (this *EpSaManagement_DeleteSaCmdT) _write__seq(w *kaitai.Writer) (err erro
  * Expire SA Command PDU data field (figure 5-15). SPI only.
  */
 type EpSaManagement_ExpireSaCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	_io *kaitai.Stream
 	_root *EpSaManagement
 	_parent kaitai.Struct
@@ -515,7 +515,7 @@ func (this *EpSaManagement_ExpireSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp21)
+	this.EpSpi = uint16(tmp21)
 	return err
 }
 
@@ -524,17 +524,17 @@ func (this *EpSaManagement_ExpireSaCmdT) Read(io *kaitai.Stream, parent kaitai.S
  */
 
 func (this *EpSaManagement_ExpireSaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	return nil
 }
 
-func (this *EpSaManagement_ExpireSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_ExpireSaCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	return err
 }
@@ -543,7 +543,7 @@ func (this *EpSaManagement_ExpireSaCmdT) _write__seq(w *kaitai.Writer) (err erro
  * Read ARSN Command PDU data field (figure 5-22). SPI only.
  */
 type EpSaManagement_ReadArsnCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	_io *kaitai.Stream
 	_root *EpSaManagement
 	_parent kaitai.Struct
@@ -566,7 +566,7 @@ func (this *EpSaManagement_ReadArsnCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp22)
+	this.EpSpi = uint16(tmp22)
 	return err
 }
 
@@ -575,27 +575,27 @@ func (this *EpSaManagement_ReadArsnCmdT) Read(io *kaitai.Stream, parent kaitai.S
  */
 
 func (this *EpSaManagement_ReadArsnCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	return nil
 }
 
-func (this *EpSaManagement_ReadArsnCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_ReadArsnCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	return err
 }
 
 /**
  * Read ARSN Reply PDU data field (figure 5-23).
- * spi(u2) + arsn(ep_arsn_length bytes). Full ARSN, no truncation.
+ * ep_spi(u2) + arsn(ep_arsn_length bytes). Full ARSN, no truncation.
  */
 type EpSaManagement_ReadArsnReplyT struct {
-	Spi uint16
+	EpSpi uint16
 	Arsn []byte
 	_io *kaitai.Stream
 	_root *EpSaManagement
@@ -619,7 +619,7 @@ func (this *EpSaManagement_ReadArsnReplyT) Read(io *kaitai.Stream, parent kaitai
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp23)
+	this.EpSpi = uint16(tmp23)
 	tmp24, err := this._io.ReadBytes(int(0))
 	if err != nil {
 		return err
@@ -635,11 +635,11 @@ func (this *EpSaManagement_ReadArsnReplyT) Read(io *kaitai.Stream, parent kaitai
  */
 
 func (this *EpSaManagement_ReadArsnReplyT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	if v, ok := args["arsn"]; ok {
 		this.Arsn = parseHexBytes(v)
@@ -650,8 +650,8 @@ func (this *EpSaManagement_ReadArsnReplyT) FromArgs(args map[string]interface{})
 	return nil
 }
 
-func (this *EpSaManagement_ReadArsnReplyT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_ReadArsnReplyT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	err = w.WriteBytes(this.Arsn)
 	if err != nil { return err }
@@ -660,12 +660,12 @@ func (this *EpSaManagement_ReadArsnReplyT) _write__seq(w *kaitai.Writer) (err er
 
 /**
  * Rekey SA Command PDU data field (figure 5-14).
- * spi(u2) + new_enc_key_id(u2) + new_auth_key_id(u2) +
+ * ep_spi(u2) + new_enc_key_id(u2) + new_auth_key_id(u2) +
  * new_arsn(ep_arsn_length bytes) + new_iv(len_iv bytes).
  * Non-SPI sizes come from managed parameters.
  */
 type EpSaManagement_RekeySaCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	NewEncKeyId uint16
 	NewAuthKeyId uint16
 	NewArsn []byte
@@ -692,7 +692,7 @@ func (this *EpSaManagement_RekeySaCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp25)
+	this.EpSpi = uint16(tmp25)
 	tmp26, err := this._io.ReadU2be()
 	if err != nil {
 		return err
@@ -742,11 +742,11 @@ func (this *EpSaManagement_RekeySaCmdT) Read(io *kaitai.Stream, parent kaitai.St
  */
 
 func (this *EpSaManagement_RekeySaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	if v, ok := args["new_enc_key_id"]; ok {
 		this.NewEncKeyId = uint16(parseUint64(v))
@@ -775,8 +775,8 @@ func (this *EpSaManagement_RekeySaCmdT) FromArgs(args map[string]interface{}) er
 	return nil
 }
 
-func (this *EpSaManagement_RekeySaCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_RekeySaCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	err = w.WriteU2be(this.NewEncKeyId)
 	if err != nil { return err }
@@ -790,10 +790,10 @@ func (this *EpSaManagement_RekeySaCmdT) _write__seq(w *kaitai.Writer) (err error
 }
 
 /**
- * SA Status Request Reply PDU data field (figure 5-21). spi(u2) + directive(u1).
+ * SA Status Request Reply PDU data field (figure 5-21). ep_spi(u2) + directive(u1).
  */
 type EpSaManagement_SaStatusReplyT struct {
-	Spi uint16
+	EpSpi uint16
 	LastStateTransition uint8
 	_io *kaitai.Stream
 	_root *EpSaManagement
@@ -817,7 +817,7 @@ func (this *EpSaManagement_SaStatusReplyT) Read(io *kaitai.Stream, parent kaitai
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp30)
+	this.EpSpi = uint16(tmp30)
 	tmp31, err := this._io.ReadU1()
 	if err != nil {
 		return err
@@ -832,11 +832,11 @@ func (this *EpSaManagement_SaStatusReplyT) Read(io *kaitai.Stream, parent kaitai
  */
 
 func (this *EpSaManagement_SaStatusReplyT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	if v, ok := args["last_state_transition"]; ok {
 		this.LastStateTransition = uint8(parseUint64(v))
@@ -847,8 +847,8 @@ func (this *EpSaManagement_SaStatusReplyT) FromArgs(args map[string]interface{})
 	return nil
 }
 
-func (this *EpSaManagement_SaStatusReplyT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_SaStatusReplyT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	err = w.WriteU1(this.LastStateTransition)
 	if err != nil { return err }
@@ -859,7 +859,7 @@ func (this *EpSaManagement_SaStatusReplyT) _write__seq(w *kaitai.Writer) (err er
  * SA Status Request Command PDU data field (figure 5-20). SPI only.
  */
 type EpSaManagement_SaStatusReqCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	_io *kaitai.Stream
 	_root *EpSaManagement
 	_parent kaitai.Struct
@@ -882,7 +882,7 @@ func (this *EpSaManagement_SaStatusReqCmdT) Read(io *kaitai.Stream, parent kaita
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp32)
+	this.EpSpi = uint16(tmp32)
 	return err
 }
 
@@ -891,27 +891,27 @@ func (this *EpSaManagement_SaStatusReqCmdT) Read(io *kaitai.Stream, parent kaita
  */
 
 func (this *EpSaManagement_SaStatusReqCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	return nil
 }
 
-func (this *EpSaManagement_SaStatusReqCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_SaStatusReqCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	return err
 }
 
 /**
  * Set ARSN Command PDU data field (figure 5-18).
- * spi(u2) + new_arsn(ep_arsn_length bytes). ARSN size is a managed parameter.
+ * ep_spi(u2) + new_arsn(ep_arsn_length bytes). ARSN size is a managed parameter.
  */
 type EpSaManagement_SetArsnCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	Arsn []byte
 	_io *kaitai.Stream
 	_root *EpSaManagement
@@ -935,7 +935,7 @@ func (this *EpSaManagement_SetArsnCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp33)
+	this.EpSpi = uint16(tmp33)
 	tmp34, err := this._io.ReadBytes(int(0))
 	if err != nil {
 		return err
@@ -956,11 +956,11 @@ func (this *EpSaManagement_SetArsnCmdT) Read(io *kaitai.Stream, parent kaitai.St
  */
 
 func (this *EpSaManagement_SetArsnCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	if v, ok := args["arsn"]; ok {
 		this.Arsn = parseHexBytes(v)
@@ -971,8 +971,8 @@ func (this *EpSaManagement_SetArsnCmdT) FromArgs(args map[string]interface{}) er
 	return nil
 }
 
-func (this *EpSaManagement_SetArsnCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_SetArsnCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	err = w.WriteBytes(this.Arsn)
 	if err != nil { return err }
@@ -981,10 +981,10 @@ func (this *EpSaManagement_SetArsnCmdT) _write__seq(w *kaitai.Writer) (err error
 
 /**
  * Set ARSNW Command PDU data field (figure 5-19).
- * spi(u2) + new_arsnw(ep_arsn_length bytes). Window size is a managed parameter.
+ * ep_spi(u2) + new_arsnw(ep_arsn_length bytes). Window size is a managed parameter.
  */
 type EpSaManagement_SetArsnwCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	Arsnw []byte
 	_io *kaitai.Stream
 	_root *EpSaManagement
@@ -1008,7 +1008,7 @@ func (this *EpSaManagement_SetArsnwCmdT) Read(io *kaitai.Stream, parent kaitai.S
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp35)
+	this.EpSpi = uint16(tmp35)
 	tmp36, err := this._io.ReadBytes(int(0))
 	if err != nil {
 		return err
@@ -1028,11 +1028,11 @@ func (this *EpSaManagement_SetArsnwCmdT) Read(io *kaitai.Stream, parent kaitai.S
  */
 
 func (this *EpSaManagement_SetArsnwCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	if v, ok := args["arsnw"]; ok {
 		this.Arsnw = parseHexBytes(v)
@@ -1043,8 +1043,8 @@ func (this *EpSaManagement_SetArsnwCmdT) FromArgs(args map[string]interface{}) e
 	return nil
 }
 
-func (this *EpSaManagement_SetArsnwCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_SetArsnwCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	err = w.WriteBytes(this.Arsnw)
 	if err != nil { return err }
@@ -1053,10 +1053,10 @@ func (this *EpSaManagement_SetArsnwCmdT) _write__seq(w *kaitai.Writer) (err erro
 
 /**
  * Start SA Command PDU data field (figure 5-12).
- * spi(u2) + N × gvcid(u4). N is a managed parameter — repeat:eos.
+ * ep_spi(u2) + N × gvcid(u4). N is a managed parameter — repeat:eos.
  */
 type EpSaManagement_StartSaCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	Gcvids []uint32
 	_io *kaitai.Stream
 	_root *EpSaManagement
@@ -1080,7 +1080,7 @@ func (this *EpSaManagement_StartSaCmdT) Read(io *kaitai.Stream, parent kaitai.St
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp37)
+	this.EpSpi = uint16(tmp37)
 	for i := 0;; i++ {
 		tmp38, err := this._io.EOF()
 		if err != nil {
@@ -1109,11 +1109,11 @@ func (this *EpSaManagement_StartSaCmdT) Read(io *kaitai.Stream, parent kaitai.St
  */
 
 func (this *EpSaManagement_StartSaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	if vs, ok := args["gcvids"].([]interface{}); ok {
 		for _, item := range vs {
@@ -1131,8 +1131,8 @@ func (this *EpSaManagement_StartSaCmdT) FromArgs(args map[string]interface{}) er
 	return nil
 }
 
-func (this *EpSaManagement_StartSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_StartSaCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	for i := 0; i < len(this.Gcvids); i++ {
 		_ = i
@@ -1146,7 +1146,7 @@ func (this *EpSaManagement_StartSaCmdT) _write__seq(w *kaitai.Writer) (err error
  * Stop SA Command PDU data field (figure 5-13). SPI only.
  */
 type EpSaManagement_StopSaCmdT struct {
-	Spi uint16
+	EpSpi uint16
 	_io *kaitai.Stream
 	_root *EpSaManagement
 	_parent kaitai.Struct
@@ -1169,7 +1169,7 @@ func (this *EpSaManagement_StopSaCmdT) Read(io *kaitai.Stream, parent kaitai.Str
 	if err != nil {
 		return err
 	}
-	this.Spi = uint16(tmp40)
+	this.EpSpi = uint16(tmp40)
 	return err
 }
 
@@ -1178,17 +1178,17 @@ func (this *EpSaManagement_StopSaCmdT) Read(io *kaitai.Stream, parent kaitai.Str
  */
 
 func (this *EpSaManagement_StopSaCmdT) FromArgs(args map[string]interface{}) error {
-	if v, ok := args["spi"]; ok {
-		this.Spi = uint16(parseUint64(v))
+	if v, ok := args["ep_spi"]; ok {
+		this.EpSpi = uint16(parseUint64(v))
 	}
 	else {
-		return fmt.Errorf("Issue yielding integer for spi")
+		return fmt.Errorf("Issue yielding integer for ep_spi")
 	}
 	return nil
 }
 
-func (this *EpSaManagement_StopSaCmdT) _write__seq(w *kaitai.Writer) (err error) {
-	err = w.WriteU2be(this.Spi)
+func (this *EpSaManagement_StopSaCmdT) Write(w *kaitai.Writer) (err error) {
+	err = w.WriteU2be(this.EpSpi)
 	if err != nil { return err }
 	return err
 }

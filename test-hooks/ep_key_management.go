@@ -44,7 +44,7 @@ func (this *EpKeyManagement) FromArgs(args map[string]interface{}) error {
 	return nil
 }
 
-func (this *EpKeyManagement) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement) Write(w *kaitai.Writer) (err error) {
 	return err
 	return err
 }
@@ -111,7 +111,7 @@ func (this *EpKeyManagement_KeyActivationCmdT) FromArgs(args map[string]interfac
 	return nil
 }
 
-func (this *EpKeyManagement_KeyActivationCmdT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyActivationCmdT) Write(w *kaitai.Writer) (err error) {
 	for i := 0; i < len(this.KeyIds); i++ {
 		_ = i
 		err = w.WriteU2be(this.KeyIds)
@@ -182,7 +182,7 @@ func (this *EpKeyManagement_KeyDeactivationCmdT) FromArgs(args map[string]interf
 	return nil
 }
 
-func (this *EpKeyManagement_KeyDeactivationCmdT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyDeactivationCmdT) Write(w *kaitai.Writer) (err error) {
 	for i := 0; i < len(this.KeyIds); i++ {
 		_ = i
 		err = w.WriteU2be(this.KeyIds)
@@ -253,7 +253,7 @@ func (this *EpKeyManagement_KeyDestructionCmdT) FromArgs(args map[string]interfa
 	return nil
 }
 
-func (this *EpKeyManagement_KeyDestructionCmdT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyDestructionCmdT) Write(w *kaitai.Writer) (err error) {
 	for i := 0; i < len(this.KeyIds); i++ {
 		_ = i
 		err = w.WriteU2be(this.KeyIds)
@@ -324,7 +324,7 @@ func (this *EpKeyManagement_KeyInventoryCmdT) FromArgs(args map[string]interface
 	return nil
 }
 
-func (this *EpKeyManagement_KeyInventoryCmdT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyInventoryCmdT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.FirstKeyId)
 	if err != nil { return err }
 	err = w.WriteU2be(this.LastKeyId)
@@ -402,12 +402,12 @@ func (this *EpKeyManagement_KeyInventoryReplyT) FromArgs(args map[string]interfa
 	return nil
 }
 
-func (this *EpKeyManagement_KeyInventoryReplyT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyInventoryReplyT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.NumKeyStates)
 	if err != nil { return err }
 	for i := 0; i < int(this.NumKeyStates); i++ {
 		_ = i
-		err = this.KeyStates._write__seq(w)
+		err = this.KeyStates.Write(w)
 		if err != nil { return err }
 	}
 	return err
@@ -475,7 +475,7 @@ func (this *EpKeyManagement_KeyStatePairT) FromArgs(args map[string]interface{})
 	return nil
 }
 
-func (this *EpKeyManagement_KeyStatePairT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyStatePairT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.KeyId)
 	if err != nil { return err }
 	err = w.WriteU1(this.KeyState)
@@ -531,12 +531,6 @@ func (this *EpKeyManagement_KeyVerificationCmdT) FromArgs(args map[string]interf
 	if vs, ok := args["key_challenges"].([]interface{}); ok {
 		for _, item := range vs {
 			if v_args, ok := args["key_challenges"].(map[string]interface{}); ok {
-				if v, ok := args["len_challenge"]; ok {
-					this.LenChallenge = uint8(parseUint64(v))
-				}
-				else {
-					return fmt.Errorf("Issue yielding integer for len_challenge")
-				}
 				this.KeyChallenges = NewEpKeyManagement_KeyVerificationPairT(this.LenChallenge)
 				if err := this.KeyChallenges.FromArgs(v_args); err != nil { return err }
 			}
@@ -551,10 +545,10 @@ func (this *EpKeyManagement_KeyVerificationCmdT) FromArgs(args map[string]interf
 	return nil
 }
 
-func (this *EpKeyManagement_KeyVerificationCmdT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyVerificationCmdT) Write(w *kaitai.Writer) (err error) {
 	for i := 0; i < len(this.KeyChallenges); i++ {
 		_ = i
-		err = this.KeyChallenges._write__seq(w)
+		err = this.KeyChallenges.Write(w)
 		if err != nil { return err }
 	}
 	return err
@@ -624,7 +618,7 @@ func (this *EpKeyManagement_KeyVerificationPairT) FromArgs(args map[string]inter
 	return nil
 }
 
-func (this *EpKeyManagement_KeyVerificationPairT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyVerificationPairT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.KeyId)
 	if err != nil { return err }
 	err = w.WriteBytes(this.Challenge)
@@ -684,24 +678,6 @@ func (this *EpKeyManagement_KeyVerificationReplyT) FromArgs(args map[string]inte
 	if vs, ok := args["key_responses"].([]interface{}); ok {
 		for _, item := range vs {
 			if v_args, ok := args["key_responses"].(map[string]interface{}); ok {
-				if v, ok := args["len_iv"]; ok {
-					this.LenIv = uint8(parseUint64(v))
-				}
-				else {
-					return fmt.Errorf("Issue yielding integer for len_iv")
-				}
-				if v, ok := args["len_challenge"]; ok {
-					this.LenChallenge = uint8(parseUint64(v))
-				}
-				else {
-					return fmt.Errorf("Issue yielding integer for len_challenge")
-				}
-				if v, ok := args["len_mac"]; ok {
-					this.LenMac = uint8(parseUint64(v))
-				}
-				else {
-					return fmt.Errorf("Issue yielding integer for len_mac")
-				}
 				this.KeyResponses = NewEpKeyManagement_KeyVerificationResponseT(this.LenIv, this.LenChallenge, this.LenMac)
 				if err := this.KeyResponses.FromArgs(v_args); err != nil { return err }
 			}
@@ -716,10 +692,10 @@ func (this *EpKeyManagement_KeyVerificationReplyT) FromArgs(args map[string]inte
 	return nil
 }
 
-func (this *EpKeyManagement_KeyVerificationReplyT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyVerificationReplyT) Write(w *kaitai.Writer) (err error) {
 	for i := 0; i < len(this.KeyResponses); i++ {
 		_ = i
-		err = this.KeyResponses._write__seq(w)
+		err = this.KeyResponses.Write(w)
 		if err != nil { return err }
 	}
 	return err
@@ -827,7 +803,7 @@ func (this *EpKeyManagement_KeyVerificationResponseT) FromArgs(args map[string]i
 	return nil
 }
 
-func (this *EpKeyManagement_KeyVerificationResponseT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_KeyVerificationResponseT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.KeyId)
 	if err != nil { return err }
 	err = w.WriteBytes(this.Iv)
@@ -944,12 +920,6 @@ func (this *EpKeyManagement_OtarCmdT) FromArgs(args map[string]interface{}) erro
 	if vs, ok := args["key_blocks"].([]interface{}); ok {
 		for _, item := range vs {
 			if v_args, ok := args["key_blocks"].(map[string]interface{}); ok {
-				if v, ok := args["len_key"]; ok {
-					this.LenKey = uint8(parseUint64(v))
-				}
-				else {
-					return fmt.Errorf("Issue yielding integer for len_key")
-				}
 				this.KeyBlocks = NewEpKeyManagement_OtarKeyBlockT(this.LenKey)
 				if err := this.KeyBlocks.FromArgs(v_args); err != nil { return err }
 			}
@@ -970,7 +940,7 @@ func (this *EpKeyManagement_OtarCmdT) FromArgs(args map[string]interface{}) erro
 	return nil
 }
 
-func (this *EpKeyManagement_OtarCmdT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_OtarCmdT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.EpMasterKeyId)
 	if err != nil { return err }
 	if (this.LenIv > 0) {
@@ -979,7 +949,7 @@ func (this *EpKeyManagement_OtarCmdT) _write__seq(w *kaitai.Writer) (err error) 
 	}
 	for i := 0; i < len(this.KeyBlocks); i++ {
 		_ = i
-		err = this.KeyBlocks._write__seq(w)
+		err = this.KeyBlocks.Write(w)
 		if err != nil { return err }
 	}
 	err = w.WriteBytes(this.Mac)
@@ -1051,7 +1021,7 @@ func (this *EpKeyManagement_OtarKeyBlockT) FromArgs(args map[string]interface{})
 	return nil
 }
 
-func (this *EpKeyManagement_OtarKeyBlockT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *EpKeyManagement_OtarKeyBlockT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.KeyId)
 	if err != nil { return err }
 	err = w.WriteBytes(this.Key)

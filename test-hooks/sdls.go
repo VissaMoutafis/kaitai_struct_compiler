@@ -41,7 +41,7 @@ func (this *Sdls) FromArgs(args map[string]interface{}) error {
 	return nil
 }
 
-func (this *Sdls) _write__seq(w *kaitai.Writer) (err error) {
+func (this *Sdls) Write(w *kaitai.Writer) (err error) {
 	return err
 	return err
 }
@@ -165,7 +165,7 @@ func (this *Sdls_SdlsSecurityHeaderT) FromArgs(args map[string]interface{}) erro
 	return nil
 }
 
-func (this *Sdls_SdlsSecurityHeaderT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *Sdls_SdlsSecurityHeaderT) Write(w *kaitai.Writer) (err error) {
 	err = w.WriteU2be(this.Spi)
 	if err != nil { return err }
 	if (this.LenIv > 0) {
@@ -258,7 +258,7 @@ func (this *Sdls_SdlsSecurityTrailerT) FromArgs(args map[string]interface{}) err
 	return nil
 }
 
-func (this *Sdls_SdlsSecurityTrailerT) _write__seq(w *kaitai.Writer) (err error) {
+func (this *Sdls_SdlsSecurityTrailerT) Write(w *kaitai.Writer) (err error) {
 	if (this.LenPadding > 0) {
 		err = w.WriteBytes(this.Padding)
 		if err != nil { return err }

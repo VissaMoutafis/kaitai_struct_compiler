@@ -85,7 +85,6 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         }
         proc.foreach {
           case ProcessCustom(hookName, args) =>
-            printf("Emitting hook fields for attr %s with hook %s and args %s\n", a.id, hookName.mkString("_"), args.map(expression).mkString(", "))
             val hook    = hookName.mkString("_")
             val fieldId = idToStr(a.id)
             val argsTypeStrs = args.map(arg => kaitaiType2NativeType(translator.detectType(arg)))
@@ -714,22 +713,77 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   def attrFromRepeatArgs(id: Identifier, dataType: DataType, rep: RepeatSpec): Unit = {
     rep match {
       case RepeatExpr(_) | RepeatEos =>
-        out.puts(s"""if vs, ok := args["${id.humanReadable}"].([]interface{}); ok {""")
+        val keyName   = id.humanReadable
+        val fieldName = idToStr(id)
+        val goElemType = kaitaiType2NativeType(dataType)
+        val tmpVar    = s"_item_${fieldName}"
+
+        out.puts(s"""if vs, ok := args["$keyName"].([]interface{}); ok {""")
         out.inc
         out.puts(s"for _, item := range vs {")
         out.inc
-        attrFromArgs(id, dataType, NoRepeat)
+
+        dataType match {
+          case _: UserTypeFromBytes | _: UserTypeInstream =>
+            out.puts(s"""if v_args, ok := item.(map[string]interface{}); ok {""")
+            out.inc
+            val constructorArgs = dataType match {
+              case ut: UserTypeFromBytes => ut.args
+              case ut: UserTypeInstream  => ut.args
+              case _                     => Nil
+            }
+            val constructorArgsStr = constructorArgs.map(expression).mkString(", ")
+            val constructorName = dataType match {
+              case ut: UserTypeFromBytes => types2class(ut.classSpec.get.name)
+              case ut: UserTypeInstream  => types2class(ut.classSpec.get.name)
+              case _                     => ""
+            }
+            out.puts(s"elem := New$constructorName($constructorArgsStr)")
+            out.puts(s"if err := elem.FromArgs(v_args); err != nil { return err }")
+            out.puts(s"this.$fieldName = append(this.$fieldName, elem)")
+            out.dec
+            out.puts("} else {")
+            out.inc
+            out.puts(s"""return fmt.Errorf("Issue yielding struct element for $keyName")""")
+            out.dec
+            out.puts("}")
+
+          case _: BytesType =>
+            out.puts(s"$tmpVar := kaitai.ParseHexBytes(item)")
+            out.puts(s"this.$fieldName = append(this.$fieldName, $tmpVar)")
+
+          case _: BooleanType | _: BitsType1 =>
+            out.puts(s"$tmpVar := kaitai.ParseUint64(item) != 0")
+            out.puts(s"this.$fieldName = append(this.$fieldName, $tmpVar)")
+
+          case _: IntType =>
+            out.puts(s"$tmpVar := $goElemType(kaitai.ParseUint64(item))")
+            out.puts(s"this.$fieldName = append(this.$fieldName, $tmpVar)")
+
+          case _: StrType =>
+            out.puts(s"""if $tmpVar, ok := item.(string); ok {""")
+            out.inc
+            out.puts(s"this.$fieldName = append(this.$fieldName, $tmpVar)")
+            out.dec
+            out.puts("} else {")
+            out.inc
+            out.puts(s"""return fmt.Errorf("Issue yielding string element for $keyName")""")
+            out.dec
+            out.puts("}")
+
+          case _ =>
+            out.puts(s"_ = item // unsupported element type for $keyName")
+        }
+
         out.dec
-        out.puts("}")
+        out.puts("}")  // end for
+        out.dec
+        out.puts("} else {")
+        out.inc
+        out.puts(s"""return fmt.Errorf("Issue yielding array for $keyName")""")
         out.dec
         out.puts("}")
 
-        // else case
-        out.puts("else {")
-        out.inc
-        out.puts(s"""return fmt.Errorf("Issue yielding array for ${id.humanReadable}")""")
-        out.dec
-        out.puts("}")
       case _ =>
         attrFromArgs(id, dataType, rep)
     }
@@ -763,9 +817,8 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
             out.puts(s"this.$fieldName = New$constructorName($constructorArgsStr)")
             out.puts(s"if err := this.$fieldName.FromArgs(v_args); err != nil { return err }")
             out.dec
-            out.puts("}")
+            out.puts("} else {")
             // else case
-              out.puts("else {")
               out.inc
               out.puts(s"""return fmt.Errorf("Issue yielding struct for $keyName")""")
               out.dec
@@ -774,11 +827,10 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
           case _: BytesType =>
             out.puts(s"""if v, ok := args["$keyName"]; ok {""")
             out.inc
-            out.puts(s"this.$fieldName = parseHexBytes(v)")
+            out.puts(s"this.$fieldName = kaitai.ParseHexBytes(v)")
             out.dec
-            out.puts("}")
+            out.puts("} else {")
             // else case
-            out.puts("else {")
             out.inc
             out.puts(s"""return fmt.Errorf("Issue yielding bytes for $keyName")""")
             out.dec
@@ -787,11 +839,10 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
           case _: BooleanType | _: BitsType1 =>
             out.puts(s"""if v, ok := args["$keyName"]; ok {""")
             out.inc
-            out.puts(s"this.$fieldName = parseUint64(v) != 0")
+            out.puts(s"this.$fieldName = kaitai.ParseUint64(v) != 0")
             out.dec
-            out.puts("}")
+            out.puts("} else {")
             // else case
-            out.puts("else {")
             out.inc
             out.puts(s"""return fmt.Errorf("Issue yielding boolean for $keyName")""")
             out.dec
@@ -801,11 +852,10 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
             val goType = kaitaiType2NativeType(dataType)
             out.puts(s"""if v, ok := args["$keyName"]; ok {""")
             out.inc
-            out.puts(s"this.$fieldName = $goType(parseUint64(v))")
+            out.puts(s"this.$fieldName = $goType(kaitai.ParseUint64(v))")
             out.dec
-            out.puts("}")
+            out.puts("} else {")
             // else case
-            out.puts("else {")
             out.inc
             out.puts(s"""return fmt.Errorf("Issue yielding integer for $keyName")""")
             out.dec
@@ -816,9 +866,8 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
             out.inc
             out.puts(s"this.$fieldName = v")
             out.dec
-            out.puts("}")
+            out.puts("} else {")
             // else case
-            out.puts("else {")
             out.inc
             out.puts(s"""return fmt.Errorf("Issue yielding string for $keyName")""")
             out.dec
@@ -969,7 +1018,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         out.puts(s"for i := 0; i < int(${expression(expr)}); i++ {")
         out.inc
         out.puts("_ = i")
-        attrWrite2(id, dataType, NoRepeat, defEndian)
+       attrWrite2Element(id, dataType, defEndian) 
         out.dec
         out.puts("}")
         return
@@ -977,7 +1026,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         out.puts(s"for i := 0; i < len($baseMember); i++ {")
         out.inc
         out.puts("_ = i")
-        attrWrite2(id, dataType, NoRepeat, defEndian)
+        attrWrite2Element(id, dataType, defEndian) 
         out.dec
         out.puts("}")
         return
@@ -1068,6 +1117,85 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
       
       case _ =>
         // skip unsupported
+    }
+  }
+
+  def attrWrite2Element(id: Identifier, dataType: DataType, defEndian: Option[FixedEndian]): Unit = {
+    val memberExpr = s"${privateMemberName(id)}[i]"
+
+    dataType match {
+      case ut: UserTypeFromBytes =>
+        importList.add("bytes")
+        val bufVar    = s"_wbuf_${idToStr(id)}"
+        val streamVar = s"_wstream_${idToStr(id)}"
+        out.puts(s"var $bufVar bytes.Buffer")
+        out.puts(s"$streamVar := kaitai.NewWriter(&$bufVar)")
+        out.puts(s"err = $memberExpr.Write($streamVar)")
+        out.puts("if err != nil { return err }")
+        ut.process match {
+          case Some(ProcessCustom(name, args)) =>
+            val hookField   = s"_write_${name.mkString("_")}_${idToStr(id)}"
+            val hookArgsStr = args.map(expression).mkString(", ")
+            val tmpVar      = s"_wproc_${idToStr(id)}"
+            out.puts(s"var $tmpVar []byte")
+            out.puts(s"if this.$hookField != nil {")
+            out.inc
+            out.puts(s"$tmpVar, err = this.$hookField($bufVar.Bytes(), $hookArgsStr)")
+            out.puts("if err != nil { return err }")
+            out.dec
+            out.puts("} else {")
+            out.inc
+            out.puts(s"$tmpVar = $bufVar.Bytes()")
+            out.dec
+            out.puts("}")
+            out.puts(s"err = w.WriteBytes($tmpVar)")
+            out.puts("if err != nil { return err }")
+          case _ =>
+            out.puts(s"err = w.WriteBytes($bufVar.Bytes())")
+            out.puts("if err != nil { return err }")
+        }
+
+      case _: UserTypeInstream =>
+        out.puts(s"err = $memberExpr.Write(w)")
+        out.puts("if err != nil { return err }")
+
+      case bt: BytesType =>
+        bt.process match {
+          case Some(ProcessCustom(name, _)) =>
+            val hookField = s"_write_${name.mkString("_")}_${idToStr(id)}"
+            val tmpVar    = s"_wproc_${idToStr(id)}"
+            out.puts(s"var $tmpVar []byte")
+            out.puts(s"if this.$hookField != nil {")
+            out.inc
+            out.puts(s"$tmpVar, err = this.$hookField($memberExpr)")
+            out.puts("if err != nil { return err }")
+            out.dec
+            out.puts("} else {")
+            out.inc
+            out.puts(s"$tmpVar = $memberExpr")
+            out.dec
+            out.puts("}")
+            out.puts(s"err = w.WriteBytes($tmpVar)")
+            out.puts("if err != nil { return err }")
+          case _ =>
+            out.puts(s"err = w.WriteBytes($memberExpr)")
+            out.puts("if err != nil { return err }")
+        }
+
+      case BitsType1(bitEndian) =>
+        val toUint = s"func() uint64 { if $memberExpr { return 1 }; return 0 }()"
+        out.puts(s"err = w.WriteBitsInt${Utils.upperCamelCase(bitEndian.toSuffix)}(1, $toUint)")
+        out.puts("if err != nil { return err }")
+
+      case BitsType(width, bitEndian) =>
+        out.puts(s"err = w.WriteBitsInt${Utils.upperCamelCase(bitEndian.toSuffix)}($width, uint64($memberExpr))")
+        out.puts("if err != nil { return err }")
+
+      case t: ReadableType =>
+        out.puts(s"err = w.Write${Utils.capitalize(t.apiCall(defEndian))}($memberExpr)")
+        out.puts("if err != nil { return err }")
+
+      case _ => // skip unsupported
     }
   }
 
