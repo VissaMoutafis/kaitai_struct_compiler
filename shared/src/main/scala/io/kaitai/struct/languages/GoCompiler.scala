@@ -125,12 +125,13 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
           case _                     => None
         }
         proc.foreach {
-          case ProcessCustom(hookName, _) =>
+          case ProcessCustom(hookName, args) =>
             val hook    = hookName.mkString("_")
             val fieldId = idToStr(a.id)
+            val argsTypeStrs = args.map(arg => kaitaiType2NativeType(translator.detectType(arg)))
             // Read hook setter — matches _read_<hook>_<fieldId> struct field
             out.puts
-            out.puts(s"func (this *$typeName) SetProcess_${hook}_${fieldId}(fn func([]byte) ([]byte, error)) {")
+            out.puts(s"func (this *$typeName) SetProcess_${hook}_${fieldId}(fn func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)) {")
             out.inc
             out.puts(s"this._read_${hook}_$fieldId = fn")
             out.dec
@@ -138,7 +139,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
             // Write (unprocess) hook setter — only emitted in --read-write mode
             if (config.readWrite) {
               out.puts
-              out.puts(s"func (this *$typeName) SetUnprocess_${hook}_${fieldId}(fn func([]byte) ([]byte, error)) {")
+              out.puts(s"func (this *$typeName) SetUnprocess_${hook}_${fieldId}(fn func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)) {")
               out.inc
               out.puts(s"this._write_${hook}_$fieldId = fn")
               out.dec

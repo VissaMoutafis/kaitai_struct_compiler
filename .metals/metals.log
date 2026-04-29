@@ -18237,3 +18237,146 @@ WARNING: Unmatched cancel notification for request id 4440
 2026.04.28 17:57:09 INFO  time: compiled compilerJS in 9.19s
 2026.04.28 17:57:09 INFO  compiling compilerjs (1 scala source)
 2026.04.28 17:57:12 INFO  time: compiled compilerJS in 3.29s
+Apr 28, 2026 8:26:50 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 28, 2026 8:43:41 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+2026.04.28 21:23:38 INFO  Shutting down server
+2026.04.28 21:23:38 INFO  Memory monitor stopped
+2026.04.28 21:23:38 INFO  shutting down Metals
+2026.04.28 21:23:38 INFO  Shut down connection with build server.
+2026.04.28 21:23:38 INFO  Shut down connection with build server.
+2026.04.28 21:23:38 INFO  Shut down connection with build server.
+2026.04.28 21:23:38 INFO  Exiting server
+2026.04.29 09:11:39 INFO  Started: Metals version 1.6.7 in folders '/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler' for client Visual Studio Code 1.117.0.
+2026.04.29 09:11:39 INFO  Memory monitor started
+2026.04.29 09:11:39 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 09:11:39 INFO  no build target found for /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/shared/src/main/scala/io/kaitai/struct/languages/GoCompiler.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.29 09:11:40 INFO  Attempting to connect to the build server...
+2026.04.29 09:11:40 INFO  Found a Bloop server running
+2026.04.29 09:11:40 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 09:11:41 INFO  Attempting to connect to the build server...
+2026.04.29 09:11:41 INFO  Found a Bloop server running
+2026.04.29 09:11:41 INFO  Attempting to connect to the build server...
+2026.04.29 09:11:41 INFO  Found a Bloop server running
+2026.04.29 09:11:41 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 09:11:41 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 09:11:41 INFO  time: Connected to build server in 0.55s
+2026.04.29 09:11:41 INFO  Connected to Build server: Bloop v2.0.19
+2026.04.29 09:11:41 INFO  time: Imported build in 0.26s
+2026.04.29 09:11:44 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 09:11:44 INFO  time: indexed workspace in 3.6s
+2026.04.29 09:11:45 INFO  compiling compilerjvm (1 scala source)
+2026.04.29 09:11:52 INFO  time: compiled compilerJVM in 6.81s
+2026.04.29 14:15:17 INFO  Shutting down server
+2026.04.29 14:15:17 INFO  Memory monitor stopped
+2026.04.29 14:15:17 INFO  shutting down Metals
+2026.04.29 14:15:17 INFO  Shut down connection with build server.
+2026.04.29 14:15:17 INFO  Shut down connection with build server.
+2026.04.29 14:15:17 INFO  Shut down connection with build server.
+2026.04.29 14:15:17 INFO  Exiting server
+2026.04.29 14:42:21 INFO  Started: Metals version 1.6.7 in folders '/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler' for client Visual Studio Code 1.117.0.
+2026.04.29 14:42:21 INFO  Memory monitor started
+2026.04.29 14:42:21 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 14:42:21 INFO  no build target found for /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/shared/src/main/scala/io/kaitai/struct/languages/GoCompiler.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.29 14:42:22 INFO  Attempting to connect to the build server...
+2026.04.29 14:42:22 INFO  Found a Bloop server running
+2026.04.29 14:42:22 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 14:42:22 INFO  Attempting to connect to the build server...
+2026.04.29 14:42:22 INFO  Found a Bloop server running
+2026.04.29 14:42:22 INFO  Attempting to connect to the build server...
+2026.04.29 14:42:22 INFO  Found a Bloop server running
+2026.04.29 14:42:23 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 14:42:23 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 14:42:23 INFO  time: Connected to build server in 0.3s
+2026.04.29 14:42:23 INFO  Connected to Build server: Bloop v2.0.19
+2026.04.29 14:42:23 INFO  time: Imported build in 0.12s
+2026.04.29 14:42:25 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 14:42:25 INFO  time: indexed workspace in 3.31s
+Apr 29, 2026 2:42:27 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 7
+2026.04.29 14:47:18 INFO  Shutting down server
+2026.04.29 14:47:18 INFO  Memory monitor stopped
+2026.04.29 14:47:18 INFO  shutting down Metals
+2026.04.29 14:47:18 INFO  Shut down connection with build server.
+2026.04.29 14:47:18 INFO  Shut down connection with build server.
+2026.04.29 14:47:18 INFO  Shut down connection with build server.
+2026.04.29 14:47:18 INFO  Exiting server
+2026.04.29 14:47:24 INFO  Started: Metals version 1.6.7 in folders '/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler' for client Visual Studio Code 1.117.0.
+2026.04.29 14:47:24 INFO  Memory monitor started
+2026.04.29 14:47:24 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 14:47:24 INFO  no build target found for /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/shared/src/main/scala/io/kaitai/struct/languages/GoCompiler.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.29 14:47:25 INFO  Attempting to connect to the build server...
+2026.04.29 14:47:25 INFO  Found a Bloop server running
+2026.04.29 14:47:25 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 14:47:25 INFO  Attempting to connect to the build server...
+2026.04.29 14:47:25 INFO  Found a Bloop server running
+2026.04.29 14:47:25 INFO  Attempting to connect to the build server...
+2026.04.29 14:47:25 INFO  Found a Bloop server running
+2026.04.29 14:47:26 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 14:47:26 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 14:47:26 INFO  time: Connected to build server in 0.35s
+2026.04.29 14:47:26 INFO  Connected to Build server: Bloop v2.0.19
+Apr 29, 2026 2:47:29 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 29, 2026 2:47:29 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 29, 2026 2:47:29 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 29, 2026 2:47:29 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 29, 2026 2:47:29 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+2026.04.29 14:47:29 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 14:47:29 INFO  time: indexed workspace in 4.03s
+Apr 29, 2026 2:47:31 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 14
+Apr 29, 2026 2:54:28 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 26
+2026.04.29 14:54:31 INFO  Generated JavaScript file '/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.bloop/compilerJS/compilerJS-test-js'
+2026.04.29 14:54:31 WARN  Cannot discover test frameworks, missing node_modules in test project, expected them at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/js/node_modules
+Apr 29, 2026 3:06:42 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+2026.04.29 15:27:10 INFO  compiling compilerjs (1 scala source)
+2026.04.29 15:27:13 INFO  time: compiled compilerJS in 2.67s
+2026.04.29 15:27:13 INFO  compiling compilerjs (1 scala source)
+2026.04.29 15:27:14 INFO  time: compiled compilerJS in 0.47s
+2026.04.29 15:27:16 INFO  compiling compilerjs (1 scala source)
+2026.04.29 15:27:16 INFO  time: compiled compilerJS in 0.38s
+Apr 29, 2026 3:27:17 PM scala.meta.internal.pc.CompilerAccess retryWithCleanCompiler
+INFO: compiler crashed due to an error in the Scala compiler, retrying with new compiler instance.
+Apr 29, 2026 3:27:18 PM scala.meta.internal.pc.CompilerAccess retryWithCleanCompiler
+INFO: compiler crashed due to an error in the Scala compiler, retrying with new compiler instance.
+2026.04.29 15:27:19 INFO  compiling compilerjs (1 scala source)
+2026.04.29 15:27:23 INFO  time: compiled compilerJS in 3.78s
+2026.04.29 15:27:27 INFO  compiling compilerjvm (1 scala source)
+2026.04.29 15:27:29 INFO  time: compiled compilerJVM in 2.15s
+Apr 29, 2026 3:27:47 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 291
+Apr 29, 2026 3:27:47 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 294
+2026.04.29 15:27:48 INFO  compiling compilerjs (1 scala source)
+2026.04.29 15:27:48 INFO  time: compiled compilerJS in 0.27s
+2026.04.29 16:45:05 INFO  Shutting down server
+2026.04.29 16:45:05 INFO  Memory monitor stopped
+2026.04.29 16:45:05 INFO  shutting down Metals
+2026.04.29 16:45:05 INFO  Shut down connection with build server.
+2026.04.29 16:45:05 INFO  Shut down connection with build server.
+2026.04.29 16:45:05 INFO  Shut down connection with build server.
+2026.04.29 16:45:05 INFO  Exiting server
+2026.04.29 21:30:17 INFO  Started: Metals version 1.6.7 in folders '/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler' for client Visual Studio Code 1.117.0.
+2026.04.29 21:30:17 INFO  Memory monitor started
+2026.04.29 21:30:17 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 21:30:17 INFO  no build target found for /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/shared/src/main/scala/io/kaitai/struct/languages/GoCompiler.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.29 21:30:18 INFO  Attempting to connect to the build server...
+2026.04.29 21:30:18 INFO  Found a Bloop server running
+2026.04.29 21:30:18 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 21:30:18 INFO  Attempting to connect to the build server...
+2026.04.29 21:30:18 INFO  Found a Bloop server running
+2026.04.29 21:30:18 INFO  Attempting to connect to the build server...
+2026.04.29 21:30:18 INFO  Found a Bloop server running
+2026.04.29 21:30:18 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 21:30:18 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.29 21:30:18 INFO  time: Connected to build server in 0.33s
+2026.04.29 21:30:18 INFO  Connected to Build server: Bloop v2.0.19
+2026.04.29 21:30:18 INFO  time: Imported build in 0.13s
