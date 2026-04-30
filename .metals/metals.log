@@ -18380,3 +18380,90 @@ WARNING: Unmatched cancel notification for request id 294
 2026.04.29 21:30:18 INFO  time: Connected to build server in 0.33s
 2026.04.29 21:30:18 INFO  Connected to Build server: Bloop v2.0.19
 2026.04.29 21:30:18 INFO  time: Imported build in 0.13s
+2026.04.29 21:30:21 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.29 21:30:21 INFO  time: indexed workspace in 3.24s
+Apr 29, 2026 9:43:59 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 29, 2026 10:35:32 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+2026.04.30 01:51:57 INFO  Shutting down server
+2026.04.30 01:51:57 INFO  Memory monitor stopped
+2026.04.30 01:51:57 INFO  shutting down Metals
+2026.04.30 01:51:57 INFO  Shut down connection with build server.
+2026.04.30 01:51:57 INFO  Shut down connection with build server.
+2026.04.30 01:51:57 INFO  Shut down connection with build server.
+2026.04.30 01:51:57 INFO  Exiting server
+2026.04.30 11:02:30 INFO  Started: Metals version 1.6.7 in folders '/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler' for client Visual Studio Code 1.117.0.
+2026.04.30 11:02:30 INFO  Memory monitor started
+2026.04.30 11:02:30 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.30 11:02:30 INFO  no build target found for /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/shared/src/main/scala/io/kaitai/struct/languages/GoCompiler.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.30 11:02:31 INFO  Attempting to connect to the build server...
+2026.04.30 11:02:31 INFO  Found a Bloop server running
+2026.04.30 11:02:31 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.30 11:02:31 INFO  Attempting to connect to the build server...
+2026.04.30 11:02:31 INFO  Found a Bloop server running
+2026.04.30 11:02:31 INFO  Attempting to connect to the build server...
+2026.04.30 11:02:31 INFO  Found a Bloop server running
+2026.04.30 11:02:31 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.30 11:02:31 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/project/.metals/bsp.trace.json or /home/vissa/.cache/metals/bsp.trace.json
+2026.04.30 11:02:31 INFO  time: Connected to build server in 0.31s
+2026.04.30 11:02:31 INFO  Connected to Build server: Bloop v2.0.19
+2026.04.30 11:02:31 INFO  time: Imported build in 0.12s
+Apr 30, 2026 11:02:32 AM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 30, 2026 11:02:32 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 2
+Apr 30, 2026 11:02:33 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 1
+Apr 30, 2026 11:02:33 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 5
+2026.04.30 11:02:34 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+Apr 30, 2026 11:02:35 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 14
+2026.04.30 11:02:34 INFO  time: indexed workspace in 3.7s
+Apr 30, 2026 11:02:37 AM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+Apr 30, 2026 11:02:38 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 21
+Apr 30, 2026 11:02:40 AM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 24
+2026.04.30 12:13:05 INFO  Created report: Optional[file:///home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/shared/src/main/scala/io/kaitai/struct/languages/GoCompiler.scala]
+2026.04.30 12:13:05 INFO  empty definition using pc, found symbol in pc:  (full report at: "/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.metals/.reports/metals-full/2026-04-30/r_empty-definition_(compilerJS)_12-13-05-951.md")
+2026.04.30 12:13:08 INFO  Generated JavaScript file '/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.bloop/compilerJS/compilerJS-test-js'
+2026.04.30 12:13:08 WARN  Cannot discover test frameworks, missing node_modules in test project, expected them at /home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/js/node_modules
+Apr 30, 2026 12:22:28 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 34
+2026.04.30 12:23:57 INFO  Created report: Optional[file:///home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/shared/src/main/scala/io/kaitai/struct/languages/GoCompiler.scala]
+2026.04.30 12:23:57 INFO  empty definition using pc, found symbol in pc:  (full report at: "/home/vissa/space-sat-go/space-sat-go/kaitai_struct/compiler/.metals/.reports/metals-full/2026-04-30/r_empty-definition_(compilerJS)_12-23-57-170.md")
+2026.04.30 13:14:52 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:14:58 INFO  time: compiled compilerJS in 6.45s
+2026.04.30 13:15:17 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:15:19 INFO  time: compiled compilerJS in 2.66s
+2026.04.30 13:15:31 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:15:34 INFO  time: compiled compilerJS in 2.15s
+2026.04.30 13:16:03 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:16:05 INFO  time: compiled compilerJS in 2.08s
+Apr 30, 2026 1:21:58 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 352
+2026.04.30 13:22:01 INFO  compiling compilerjs (1 scala source)
+Apr 30, 2026 1:22:01 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 394
+2026.04.30 13:22:04 INFO  time: compiled compilerJS in 2.75s
+2026.04.30 13:22:04 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:04 INFO  time: compiled compilerJS in 0.64s
+2026.04.30 13:22:04 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:05 INFO  time: compiled compilerJS in 0.45s
+2026.04.30 13:22:13 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:13 INFO  time: compiled compilerJS in 0.43s
+2026.04.30 13:22:18 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:18 INFO  time: compiled compilerJS in 0.26s
+Apr 30, 2026 1:22:19 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 483
+2026.04.30 13:22:22 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:22 INFO  time: compiled compilerJS in 0.26s
+2026.04.30 13:22:25 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:25 INFO  time: compiled compilerJS in 0.24s
+2026.04.30 13:22:32 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:32 INFO  time: compiled compilerJS in 0.28s
+2026.04.30 13:22:36 INFO  compiling compilerjs (1 scala source)
+2026.04.30 13:22:40 INFO  time: compiled compilerJS in 3.6s

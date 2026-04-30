@@ -932,6 +932,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
 
   override def writeHeader(endian: Option[FixedEndian], isEmpty: Boolean): Unit = {
     val typeName = types2class(typeProvider.nowClass.name)
+    translator.returnRes = None 
     endian match {
       case None =>
         out.puts
@@ -947,6 +948,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   }
 
   override def writeFooter(): Unit = {
+    translator.returnRes = None 
     out.puts("return err")
     universalFooter
   }
@@ -991,6 +993,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   }
 
   override def attrWrite(attr: AttrLikeSpec, id: Identifier, defEndian: Option[Endianness]): Unit = {
+    translator.returnRes = None 
     id match {
       case _: InnerSizeIdentifier => // skip
       case _ =>
@@ -1015,19 +1018,12 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     val baseMember = privateMemberName(id)
 
     rep match {
-      case RepeatExpr(expr) =>
-        out.puts(s"for i := 0; i < int(${expression(expr)}); i++ {")
-        out.inc
-        out.puts("_ = i")
-       attrWrite2Element(id, dataType, defEndian) 
-        out.dec
-        out.puts("}")
-        return
-      case RepeatEos =>
+      case RepeatExpr(_)|RepeatEos =>
+        translator.returnRes = None 
         out.puts(s"for i := 0; i < len($baseMember); i++ {")
         out.inc
         out.puts("_ = i")
-        attrWrite2Element(id, dataType, defEndian) 
+       attrWrite2Element(id, dataType, defEndian) 
         out.dec
         out.puts("}")
         return
