@@ -32,6 +32,55 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     out.puts("}")
   }
 
+  case class BubbledHook(
+    hookName: String,
+    fieldId: String,
+    args: Seq[Ast.expr],         // raw expressions — resolved at emit time
+    ownerClass: ClassSpec        // the class that owns this hook
+  )
+
+  private def collectBubbledHooks(classSpec: ClassSpec, visited: Set[String] = Set()): List[BubbledHook] = {
+    if (visited.contains(classSpec.name.mkString("."))) return Nil
+    val newVisited = visited + classSpec.name.mkString(".")
+
+    classSpec.seq.flatMap {
+      case a: AttrSpec =>
+        val directHook: Option[BubbledHook] = seqAttrProcess(a).map { case ProcessCustom(hookName, args) =>
+          BubbledHook(hookName.mkString("_"), idToStr(a.id), args, classSpec)
+        }
+
+        val nestedHooks: List[BubbledHook] = a.dataType match {
+          case ut: UserTypeInstream =>
+            ut.classSpec.map(cs => collectBubbledHooks(cs, newVisited)).getOrElse(Nil)
+          case ut: UserTypeFromBytes =>
+            ut.classSpec.map(cs => collectBubbledHooks(cs, newVisited)).getOrElse(Nil)
+          case st: SwitchType =>
+            st.cases.values.toList.flatMap {
+              case ut: UserTypeInstream  => ut.classSpec.map(cs => collectBubbledHooks(cs, newVisited)).getOrElse(Nil)
+              case ut: UserTypeFromBytes => ut.classSpec.map(cs => collectBubbledHooks(cs, newVisited)).getOrElse(Nil)
+              case _                     => Nil
+            }
+          case _ => Nil
+        }
+
+        directHook.toList ++ nestedHooks
+      case _ => Nil
+    }
+  }
+
+  private def hookArgTypes(h: BubbledHook): List[String] = {
+    val savedClass = typeProvider.nowClass
+    typeProvider.nowClass = h.ownerClass
+    val result = h.args.map(safeDetectType).toList
+    typeProvider.nowClass = savedClass
+    result
+  }
+
+  private def safeDetectType(arg: Ast.expr): String = {
+    try { kaitaiType2NativeType(translator.detectType(arg)) }
+    catch { case _: Exception => "interface{}" }
+  }
+
   override def indent: String = "\t"
   override def outFileName(topClassName: String): String =
     s"${config.goPackage}/$topClassName.go"
@@ -67,45 +116,25 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   }
 
   override def classFooter(name: List[String]): Unit = {
-    // TODO(jchw): where should this attribute actually be generated at?
     typeProvider.nowClass.meta.endian match {
       case Some(_: CalcEndian) | Some(InheritedEndian) =>
         out.puts(s"${idToStr(EndianIdentifier)} int")
       case _ =>
     }
-    // Emit hook function fields for any seq attr using a custom process.
-    // Read hook: _read_<hookName>_<fieldId>([]byte, args...) ([]byte, error)
-    // Write hook (readWrite only): _write_<hookName>_<fieldId>([]byte, args...) ([]byte, error)
-    typeProvider.nowClass.seq.foreach {
-      case a: AttrSpec =>
-        val proc = a.dataType match {
-          case bt: BytesType         => bt.process
-          case ut: UserTypeFromBytes => ut.process
-          case st: SwitchType        =>
-            st.cases.get(SwitchType.ELSE_CONST).flatMap {
-              case bt: BytesType     => bt.process
-              case ut: UserTypeFromBytes => ut.process
-              case other             =>
-                System.err.println(s"[classFooter] ELSE_CONST case is ${other.getClass.getSimpleName}")
-                None
-            }
-          // case other => 
-            // System.err.println(s"[classFooter] skipping ${idToStr(a.id)} with type ${other.getClass.getSimpleName}")
-            // None
-          case _                     => None
-        }
-        proc.foreach {
-          case ProcessCustom(hookName, args) =>
-            val hook    = hookName.mkString("_")
-            val fieldId = idToStr(a.id)
-            val argsTypeStrs = args.map(arg => kaitaiType2NativeType(translator.detectType(arg)))
-            out.puts(s"_read_${hook}_${fieldId} func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)")
-            if (config.readWrite)
-              out.puts(s"_write_${hook}_${fieldId} func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)")
-          case _ =>
-        }
-      case _ =>
-    }
+
+    collectBubbledHooks(typeProvider.nowClass)
+      .distinctBy(h => (h.hookName, h.fieldId))
+      .foreach { h =>
+        val argsTypeStrs = hookArgTypes(h)
+        val fnSig = if (argsTypeStrs.isEmpty)
+          "func([]byte) ([]byte, error)"
+        else
+          s"func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)"
+        out.puts(s"_read_${h.hookName}_${h.fieldId} $fnSig")
+        if (config.readWrite)
+          out.puts(s"_write_${h.hookName}_${h.fieldId} $fnSig")
+      }
+
     universalFooter
   }
 
@@ -126,47 +155,57 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
     emitProcessHookSetters(name)  // ADD
   }
 
-  def emitProcessHookSetters(name: List[String]): Unit = {
-    val typeName = types2class(name)
-    typeProvider.nowClass.seq.foreach {
-      case a: AttrSpec =>
-        val proc = a.dataType match {
+  private def seqAttrProcess(a: AttrSpec): Option[ProcessCustom] = {
+    val proc = a.dataType match {
+      case bt: BytesType         => bt.process
+      case ut: UserTypeFromBytes => ut.process
+      case st: SwitchType        =>
+        st.cases.get(SwitchType.ELSE_CONST).flatMap {
           case bt: BytesType         => bt.process
           case ut: UserTypeFromBytes => ut.process
-          case st: SwitchType        =>
-            st.cases.get(SwitchType.ELSE_CONST).flatMap {
-              case bt: BytesType     => bt.process
-              case ut: UserTypeFromBytes => ut.process
-              case other             =>
-                System.err.println(s"[classConstructorHeader] ELSE_CONST case is ${other.getClass.getSimpleName}")
-                None
-            }
           case _                     => None
         }
-        proc.foreach {
-          case ProcessCustom(hookName, args) =>
-            val hook    = hookName.mkString("_")
-            val fieldId = idToStr(a.id)
-            val argsTypeStrs = args.map(arg => kaitaiType2NativeType(translator.detectType(arg)))
-            // Read hook setter — matches _read_<hook>_<fieldId> struct field
-            out.puts
-            out.puts(s"func (this *$typeName) SetProcess_${hook}_${fieldId}(fn func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)) {")
-            out.inc
-            out.puts(s"this._read_${hook}_$fieldId = fn")
-            out.dec
-            out.puts("}")
-            // Write (unprocess) hook setter — only emitted in --read-write mode
-            if (config.readWrite) {
-              out.puts
-              out.puts(s"func (this *$typeName) SetUnprocess_${hook}_${fieldId}(fn func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)) {")
-              out.inc
-              out.puts(s"this._write_${hook}_$fieldId = fn")
-              out.dec
-              out.puts("}")
-            }
-          case _ =>
-        }
-      case _ =>
+      case _ => None
+    }
+    proc.collect { case pc: ProcessCustom => pc }
+  }
+
+  def emitProcessHookSetters(name: List[String]): Unit = {
+    val typeName = types2class(name)
+    collectBubbledHooks(typeProvider.nowClass)
+      .distinctBy(h => (h.hookName, h.fieldId))
+      .foreach { h =>
+        val argsTypeStrs = hookArgTypes(h)
+        emitHookSetter(typeName, h.hookName, h.fieldId, argsTypeStrs)
+      }
+  }
+
+  private def emitHookSetter(typeName: String, hook: String, fieldId: String, argsTypeStrs: List[String]): Unit = {
+    val fnSig = if (argsTypeStrs.isEmpty)
+      "func([]byte) ([]byte, error)"
+    else
+      s"func([]byte, ${argsTypeStrs.mkString(", ")}) ([]byte, error)"
+
+    out.puts
+    out.puts(s"func (this *$typeName) SetProcess_${hook}_${fieldId}(fn $fnSig) {")
+    out.inc
+    out.puts(s"this._read_${hook}_$fieldId = fn")
+    out.dec
+    out.puts("}")
+
+    if (config.readWrite) {
+      out.puts
+      out.puts(s"func (this *$typeName) SetUnprocess_${hook}_${fieldId}(fn $fnSig) {")
+      out.inc
+      out.puts(s"this._write_${hook}_$fieldId = fn")
+      out.dec
+      out.puts("}")
+    }
+  }
+
+  def emitBubbledHookWiring(childVar: String, childClassSpec: ClassSpec): Unit = {
+    collectBubbledHooks(childClassSpec).foreach { h =>
+      out.puts(s"$childVar.SetProcess_${h.hookName}_${h.fieldId}(this._read_${h.hookName}_${h.fieldId})")
     }
   }
 
@@ -522,6 +561,15 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
       }
       (parent, "this._root")
     }
+
+    t.classSpec.foreach { cs =>
+      collectBubbledHooks(cs)
+        .distinctBy(h => (h.hookName, h.fieldId))
+        .foreach { h =>
+          out.puts(s"$id.SetProcess_${h.hookName}_${h.fieldId}(this._read_${h.hookName}_${h.fieldId})")
+        }
+    }
+
     out.puts(s"err = $id.Read($io, $parent, $root)")
   }
 
@@ -1331,3 +1379,5 @@ object GoCompiler extends LanguageCompilerStatic
     case _ => s"kaitai.${err.name}"
   }
 }
+
+
