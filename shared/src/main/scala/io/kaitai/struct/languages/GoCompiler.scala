@@ -81,6 +81,17 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         val proc = a.dataType match {
           case bt: BytesType         => bt.process
           case ut: UserTypeFromBytes => ut.process
+          case st: SwitchType        =>
+            st.cases.get(SwitchType.ELSE_CONST).flatMap {
+              case bt: BytesType     => bt.process
+              case ut: UserTypeFromBytes => ut.process
+              case other             =>
+                System.err.println(s"[classFooter] ELSE_CONST case is ${other.getClass.getSimpleName}")
+                None
+            }
+          // case other => 
+            // System.err.println(s"[classFooter] skipping ${idToStr(a.id)} with type ${other.getClass.getSimpleName}")
+            // None
           case _                     => None
         }
         proc.foreach {
@@ -122,6 +133,14 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         val proc = a.dataType match {
           case bt: BytesType         => bt.process
           case ut: UserTypeFromBytes => ut.process
+          case st: SwitchType        =>
+            st.cases.get(SwitchType.ELSE_CONST).flatMap {
+              case bt: BytesType     => bt.process
+              case ut: UserTypeFromBytes => ut.process
+              case other             =>
+                System.err.println(s"[classConstructorHeader] ELSE_CONST case is ${other.getClass.getSimpleName}")
+                None
+            }
           case _                     => None
         }
         proc.foreach {
@@ -282,10 +301,11 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
       //   s"$srcExpr"
 
       case ProcessCustom(name, args) =>
-        val baseId    = varSrc match {
-          case RawIdentifier(inner) => inner
+        def unwrapRaw(id: Identifier): Identifier = id match {
+          case RawIdentifier(inner) => unwrapRaw(inner)
           case other                => other
         }
+        val baseId    = unwrapRaw(varSrc)
         val hookField = s"_read_${name.mkString("_")}_${idToStr(baseId)}"
         val argStr    = args.map(expression).mkString(", ")
         val allArgs   = if (argStr.isEmpty) srcExpr else s"$srcExpr, $argStr"
