@@ -98,6 +98,7 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
   }
 
   override def fileHeader(topClassName: String): Unit = {
+    outHeader.puts(s"package protocols")
     outHeader.puts(s"// $headerComment")
     if (config.goPackage.nonEmpty) {
       outHeader.puts
@@ -1138,13 +1139,14 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
 
       case bt: BytesType =>
         bt.process match {
-          case Some(ProcessCustom(name, _)) =>
+          case Some(ProcessCustom(name, args)) =>
             val hookField = s"_write_${name.mkString("_")}_${idToStr(id)}"
             val tmpVar    = s"_wproc_${idToStr(id)}"
+            val hookArgsStr = args.map(expression).mkString(", ")
             out.puts(s"var $tmpVar []byte")
             out.puts(s"if this.$hookField != nil {")
             out.inc
-            out.puts(s"$tmpVar, err = this.$hookField($memberExpr)")
+            out.puts(s"$tmpVar, err = this.$hookField($memberExpr, $hookArgsStr)")
             out.puts("if err != nil { return err }")
             out.dec
             out.puts("} else {")
@@ -1226,13 +1228,14 @@ class GoCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
 
       case bt: BytesType =>
         bt.process match {
-          case Some(ProcessCustom(name, _)) =>
+          case Some(ProcessCustom(name, args)) =>
             val hookField = s"_write_${name.mkString("_")}_${idToStr(id)}"
             val tmpVar    = s"_wproc_${idToStr(id)}"
+            val hookArgsStr = args.map(expression).mkString(", ")
             out.puts(s"var $tmpVar []byte")
             out.puts(s"if this.$hookField != nil {")
             out.inc
-            out.puts(s"$tmpVar, err = this.$hookField($memberExpr)")
+            out.puts(s"$tmpVar, err = this.$hookField($memberExpr, $hookArgsStr)")
             out.puts("if err != nil { return err }")
             out.dec
             out.puts("} else {")
